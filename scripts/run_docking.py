@@ -44,8 +44,13 @@ def build_receptor(verbose: bool = True) -> tuple[Path, Path, Path]:
     rec_dir = config.DOCKING / "receptor"
     rec_dir.mkdir(parents=True, exist_ok=True)
     pdb_id, lig = config.RECEPTOR_PDB, config.RECEPTOR_LIGAND
+    # These names must match exactly what docking.prepare_receptor writes
+    # (see src/docking.py: "<name>_box.txt", not "<name>.box.txt"). Getting
+    # this wrong does not break anything -- it just silently misses the cache
+    # and re-fetches the PDB and re-runs PDBFixer on every single run, which
+    # also makes the stage need internet when it should not.
     receptor_pdbqt = rec_dir / f"{pdb_id}.pdbqt"
-    box = rec_dir / f"{pdb_id}.box.txt"
+    box = rec_dir / f"{pdb_id}_box.txt"
     crystal = rec_dir / f"{pdb_id}_{lig}.sdf"
 
     if receptor_pdbqt.exists() and box.exists() and crystal.exists():
