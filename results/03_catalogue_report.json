@@ -1,0 +1,50 @@
+{
+  "arm": "catalogue",
+  "source": "ZINC20 2D tranches, files.docking.org",
+  "tranches_requested": [
+    "GDAA",
+    "GEAA",
+    "GFAA",
+    "HDAA",
+    "HEAA",
+    "HFAA",
+    "IDAA",
+    "IEAA",
+    "IFAA",
+    "JDAA",
+    "JEAA",
+    "JFAA",
+    "KDAA",
+    "KEAA",
+    "KFAA"
+  ],
+  "tranches_failed": [],
+  "raw_lines": 259997,
+  "unique_after_standardisation": 177926,
+  "measured_properties": {
+    "n_sampled": 2000,
+    "mw": {
+      "median": 385.5,
+      "p5": 376.4,
+      "p95": 398.4
+    },
+    "clogp": {
+      "median": 1.61,
+      "p5": 1.08,
+      "p95": 1.96
+    }
+  },
+  "budget": 30000,
+  "budget_spent": 30000,
+  "passed_medchem": 26626,
+  "top_k": 50,
+  "top_k_stats": {
+    "mean_pred_pIC50": 7.26,
+    "max_pred_pIC50": 7.608,
+    "mean_QED": 0.648,
+    "mean_SA": 2.432,
+    "mean_max_sim_to_train": 0.321,
+    "fraction_in_domain": 0.66,
+    "distinct_scaffolds": 41
+  }
+}

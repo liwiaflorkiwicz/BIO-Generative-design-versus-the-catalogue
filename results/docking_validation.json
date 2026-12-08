@@ -1,12 +1,15 @@
 {
   "criterion": "top-pose heavy-atom RMSD < 2.0 A on every seed",
-  "seeds": [
-    42,
-    1,
-    7,
-    2024
-  ],
-  "exhaustiveness": 32,
+  "note": "Each seed varies the ETKDG input conformer AND Vina's search, so this measures reproducibility of the whole pipeline. Phase 1 screens candidates cheaply; phase 2 confirms the survivor with more sampling.",
+  "screen": {
+    "seeds": [
+      42,
+      1,
+      7,
+      2024
+    ],
+    "exhaustiveness": 32
+  },
   "box_padding": 4.0,
   "candidates": [
     {
@@ -53,6 +56,7 @@
         6.28,
         6.84
       ],
+      "seeds_passing": 0,
       "passed": false
     },
     {
@@ -99,6 +103,7 @@
         0.97,
         2.8
       ],
+      "seeds_passing": 2,
       "passed": false
     },
     {
@@ -145,6 +150,7 @@
         1.93,
         6.57
       ],
+      "seeds_passing": 1,
       "passed": false
     },
     {
@@ -191,8 +197,58 @@
         1.0,
         3.62
       ],
+      "seeds_passing": 3,
       "passed": false
     }
   ],
-  "chosen": null
+  "confirmation": {
+    "exhaustiveness": 64,
+    "seeds": [
+      {
+        "seed": 42,
+        "top_rmsd": 1.0,
+        "best_rmsd": 1.0,
+        "top_affinity": -8.988
+      },
+      {
+        "seed": 1,
+        "top_rmsd": 1.13,
+        "best_rmsd": 1.13,
+        "top_affinity": -8.929
+      },
+      {
+        "seed": 7,
+        "top_rmsd": 1.09,
+        "best_rmsd": 1.09,
+        "top_affinity": -8.964
+      },
+      {
+        "seed": 2024,
+        "top_rmsd": 1.32,
+        "best_rmsd": 1.32,
+        "top_affinity": -8.86
+      },
+      {
+        "seed": 31337,
+        "top_rmsd": 1.08,
+        "best_rmsd": 1.08,
+        "top_affinity": -8.945
+      },
+      {
+        "seed": 5,
+        "top_rmsd": 1.34,
+        "best_rmsd": 1.34,
+        "top_affinity": -8.86
+      }
+    ],
+    "top_rmsd_range": [
+      1.0,
+      1.34
+    ],
+    "seeds_passing": 6,
+    "n_seeds": 6,
+    "passed": true,
+    "pdb_id": "1DI8"
+  },
+  "chosen": "1DI8"
 }

@@ -144,18 +144,75 @@ def validity_gate(
     )
 
 
+def distribution_shift_gate(
+    pretrained_smiles: Sequence[str],
+    finetuned_smiles: Sequence[str],
+    training_smiles: Sequence[str],
+    *,
+    min_delta: float = 0.03,
+    alpha: float = 0.01,
+) -> GateReport:
+    """Fine-tuning must measurably move the output toward the training set.
+
+    This replaces ``novelty_gate`` as the hard check that fine-tuning took
+    effect, because novelty tests that claim badly. Requiring a model to
+    reproduce, exactly, at least one of 706 training molecules within 500
+    samples is not a reliable signal: chemical space is vast and a perfectly
+    well-fine-tuned model can legitimately return 100% novel draws. The smoke
+    run failed that gate after two training steps, which is correct, but the
+    full run could fail it while working perfectly, which is not.
+
+    What we actually care about is whether the output *distribution* moved.
+    So measure it directly: nearest-neighbour Tanimoto to the fine-tuning set,
+    for samples drawn before fine-tuning and after. A model that learned the
+    distribution produces molecules measurably more similar to it. This is a
+    stricter test than novelty, not a looser one -- it cannot be satisfied by
+    a single lucky duplicate, and it fails loudly if fine-tuning did nothing.
+
+    Novelty is still computed and reported; it is a diagnostic, not a gate.
+    """
+    from scipy.stats import mannwhitneyu
+
+    from .features import fingerprints, max_tanimoto_to
+
+    train_fps = fingerprints(list(training_smiles))
+    sim_pre = max_tanimoto_to(list(pretrained_smiles), train_fps)
+    sim_post = max_tanimoto_to(list(finetuned_smiles), train_fps)
+    mean_pre, mean_post = float(sim_pre.mean()), float(sim_post.mean())
+    delta = mean_post - mean_pre
+
+    try:
+        pvalue = float(mannwhitneyu(sim_post, sim_pre, alternative="greater").pvalue)
+    except ValueError:
+        pvalue = 1.0
+
+    passed = delta >= min_delta and pvalue < alpha
+    return GateReport(
+        "distribution-shift",
+        passed,
+        f"mean Tanimoto to fine-tuning set {mean_pre:.3f} -> {mean_post:.3f} "
+        f"(delta {delta:+.3f}, need >= {min_delta}; Mann-Whitney p={pvalue:.2e}, "
+        f"need < {alpha})",
+        {"mean_pretrained": round(mean_pre, 4), "mean_finetuned": round(mean_post, 4),
+         "delta": round(delta, 4), "p_value": pvalue,
+         "n_pretrained": len(sim_pre), "n_finetuned": len(sim_post)},
+    )
+
+
 def novelty_gate(
     generated: Iterable[str],
     training_smiles: set[str],
     *,
     max_fraction: float = 0.999,
 ) -> GateReport:
-    """Novelty must be **below** 100% after fine-tuning.
+    """Fraction of samples that are not literally in the training set.
 
-    Counter-intuitive but important: a model fine-tuned on a set of molecules
-    should occasionally reproduce one. Novelty of exactly 100% means the model
-    never learned the training distribution. The first attempt reported
-    100.00% and read it as a success.
+    **Reported as a diagnostic, not enforced as a gate.** See
+    ``distribution_shift_gate`` for why: exact reproduction is a noisy proxy
+    for "did fine-tuning work", and a correct model can score 100% novel.
+    The first attempt reported 100.00% novelty and read it as success -- but
+    what was actually wrong there was the chemistry, which the validity and
+    distribution-shift gates catch directly.
     """
     gen = list(generated)
     novel = [s for s in gen if s not in training_smiles]

@@ -28,8 +28,11 @@ def main() -> None:
     if not files:
         raise SystemExit("no tranches downloaded; cannot screen a catalogue")
 
-    raw = catalogue.read_tranches(files)
-    print(f"\nread {len(raw):,} raw catalogue lines from {len(files)} tranches")
+    raw_all = catalogue.read_tranches(files)
+    print(f"\nread {len(raw_all):,} raw catalogue lines from {len(files)} tranches")
+    # Standardise a random slice, not the whole grid: only SCORING_BUDGET are
+    # ever scored, and 4x the budget leaves ample room for losses and dedup.
+    raw = catalogue.sample_raw(raw_all, 4 * config.SCORING_BUDGET)
     std = catalogue.standardize_catalogue(raw)
     props = catalogue.verify_tranche_properties(std)
     print(f"  measured MW median {props['mw']['median']} "
@@ -52,7 +55,8 @@ def main() -> None:
         "source": "ZINC20 2D tranches, files.docking.org",
         "tranches_requested": catalogue.tranche_codes(),
         "tranches_failed": failed,
-        "raw_lines": int(len(raw)),
+        "raw_lines_available": int(len(raw_all)),
+        "raw_lines_sampled": int(len(raw)),
         "unique_after_standardisation": int(len(std)),
         "measured_properties": props,
         "budget": config.SCORING_BUDGET,

@@ -33,11 +33,21 @@ from .chemutils import standardize_smiles
 
 BASE_URL = "https://files.docking.org/2D"
 
-#: Molecular-weight bins. ZINC steps these in 25 Da: G=350, H=375, I=400,
-#: J=425, K=450. Brackets the training median of 417 Da.
-MW_BINS = ["G", "H", "I", "J", "K"]
-#: logP bins, stepped by 1: D=2, E=3, F=4. Brackets the training median 3.57.
-LOGP_BINS = ["D", "E", "F"]
+# Bin letters DECODED EMPIRICALLY from the downloaded files (scripts/decode
+# the tranches and measure), not from ZINC's documentation. The first guess
+# here was wrong by about one step on logP, which capped the catalogue at
+# cLogP 3.0 while the training actives run to 5.4 -- exactly the "narrower
+# bins quietly hand the contest to the generative arm" failure CLAUDE.md
+# warns about. Measured mapping:
+#
+#   MW (1st letter)    ... E=325 F=350 G=375 H=400 I=425 J=450 K=500+
+#   logP (2nd letter)  C=0-1 D=1-2 E=2-2.5 F=2.5-3 G=3-3.5 H=3.5-4
+#                      I=4-4.5 J=4.5-5
+#
+# The training actives span MW 279-550 (median 417) and cLogP 1.4-5.4
+# (median 3.6), so the grid below brackets them on both axes.
+MW_BINS = ["D", "E", "F", "G", "H", "I", "J", "K"]
+LOGP_BINS = ["D", "E", "F", "G", "H", "I", "J"]
 #: Reactivity and purchasability. "AA" is the most conservative pair ZINC
 #: offers: least reactive, most readily purchasable. Verified empirically by
 #: ``verify_tranche_properties`` rather than trusted from the naming scheme.
@@ -117,6 +127,25 @@ def read_tranches(files: list[Path]) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True).dropna(subset=["smiles"])
 
 
+def sample_raw(df: pd.DataFrame, n: int, seed: int = 42,
+               verbose: bool = True) -> pd.DataFrame:
+    """Take a uniform random slice of the catalogue before standardising.
+
+    The full grid is roughly a million molecules and standardising all of
+    them costs far more than it buys: only ``SCORING_BUDGET`` are ever
+    scored. Sampling uniformly at random first is both cheaper and a fair
+    description of what the arm does -- screen a random slice of the
+    purchasable catalogue. Sampled with a fixed seed so the arm is
+    reproducible.
+    """
+    if len(df) <= n:
+        return df
+    out = df.sample(n=n, random_state=seed).reset_index(drop=True)
+    if verbose:
+        print(f"  sampled {len(out):,} of {len(df):,} raw lines (seed {seed})")
+    return out
+
+
 def standardize_catalogue(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
     """Apply the *identical* standardisation used on the training data.
 
@@ -140,7 +169,10 @@ def verify_tranche_properties(df: pd.DataFrame, sample: int = 2000) -> dict:
     from rdkit import Chem
     from rdkit.Chem import Crippen, Descriptors
 
-    subset = df["canonical_smiles"].head(sample)
+    # Sampled at random, NOT .head(): the frame is concatenated tranche by
+    # tranche, so head() measures the first tranche only. That bug reported
+    # the catalogue's MW spread as 376-398 when it was really 376-575.
+    subset = df["canonical_smiles"].sample(min(sample, len(df)), random_state=0)
     mw, logp = [], []
     for smi in subset:
         mol = Chem.MolFromSmiles(smi)
