@@ -1,0 +1,22 @@
+{
+  "matched_budget": 16197,
+  "spent_before_matching": {
+    "generative": 16197,
+    "catalogue": 30000
+  },
+  "arms": {
+    "catalogue": {
+      "cut": true,
+      "n_scored_before": 30000,
+      "n_scored_after": 16197,
+      "mean_pred_pIC50_fullbudget": 7.205,
+      "mean_pred_pIC50_matched": 7.104,
+      "top50_overlap_with_fullbudget": 25
+    },
+    "generative": {
+      "cut": false,
+      "n_scored": 16197,
+      "mean_pred_pIC50": 8.22
+    }
+  }
+}

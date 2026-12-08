@@ -159,12 +159,40 @@ def score_library(smiles_list: list[str], artifact: dict, *, name: str,
         print(f"  passed med-chem filters: {int(mask.sum()):,} / {len(df):,} "
               f"({100 * mask.mean():.1f}%)")
 
-    pool = df[mask].sort_values("pred_pIC50", ascending=False).reset_index(drop=True)
+    top = select_top_k(df[mask], top_k)
+
+    return ScoredLibrary(name=name, scored=df, top_k=top, budget_spent=spent,
+                         n_passing_medchem=int(mask.sum()))
+
+
+def select_top_k(passing: pd.DataFrame, top_k: int) -> pd.DataFrame:
+    """Rank by predicted potency under the shared scaffold cap.
+
+    Split out so the comparison stage can re-derive an arm's shortlist at a
+    different budget without re-scoring anything.
+    """
+    pool = passing.sort_values("pred_pIC50", ascending=False).reset_index(drop=True)
     pool["scaffold_rank"] = pool.groupby("scaffold").cumcount()
     top = (pool[pool["scaffold_rank"] < SCAFFOLD_CAP]
            .head(top_k).drop(columns="scaffold_rank").reset_index(drop=True))
     top.index = top.index + 1
     top.index.name = "rank"
+    return top
 
-    return ScoredLibrary(name=name, scored=df, top_k=top, budget_spent=spent,
-                         n_passing_medchem=int(mask.sum()))
+
+def match_budget(scored: pd.DataFrame, budget: int, top_k: int,
+                 seed: int = 42) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Cut an arm back to ``budget`` scoring calls and re-select its Top K.
+
+    Needed because the generative arm cannot always spend its full budget:
+    as the model collapses it re-proposes molecules it has already been
+    scored on, and those cost no new scoring calls. Comparing a 30,000-call
+    catalogue against a 16,197-call generator would confound the arms with
+    their budgets, so the richer arm is cut down to the poorer one's actual
+    spend. Seeded, so the subset is reproducible.
+    """
+    if len(scored) <= budget:
+        subset = scored
+    else:
+        subset = scored.sample(n=budget, random_state=seed).reset_index(drop=True)
+    return subset, select_top_k(subset[subset["passes_medchem"]], top_k)
