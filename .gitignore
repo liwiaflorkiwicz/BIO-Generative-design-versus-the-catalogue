@@ -1,0 +1,22 @@
+# Generated, reproducible from committed code — not tracked.
+data/processed/
+data/external/
+models/
+results/**/*.pdbqt
+docking/receptor/
+docking/poses/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+.DS_Store
+tests/_chemgpt_vocab.json

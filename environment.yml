@@ -1,0 +1,60 @@
+# Environment for "Generative design versus the catalogue" (CDK2).
+#
+#   conda env create -f environment.yml
+#   conda activate bioinf-cdk2
+#
+# CPU only, by design: the whole pipeline runs on a laptop without CUDA.
+#
+# PINS THAT MATTER — do not bump without re-running tests/test_selfies_gate.py:
+#
+#   selfies==1.0.4  ChemGPT's 684-token vocabulary uses the SELFIES v1.0
+#                   alphabet ([Branch1_1], [Ring1], [O-expl], [NHexpl]).
+#                   selfies 2.x renamed every one of these ([Branch1],
+#                   [=Ring1], [O-1], [NH1]). Measured against the real
+#                   vocabulary on 500 CDK2 molecules:
+#                       selfies 2.1.x + stereo stripped -> 13 unknown token
+#                                                          types, 4387 hits
+#                       selfies 1.0.4 + stereo stripped ->  0 unknown tokens
+#                   Using 2.x silently destroys the pretrained model: the
+#                   WordPiece tokenizer shreds unknown tokens into subword
+#                   fragments instead of raising. See docs/00_environment.md.
+#
+#   python=3.10     selfies 1.0.4 predates 3.11; also what torch CPU wheels
+#                   and the rest of the stack resolve cleanly against here.
+
+name: bioinf-cdk2
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+
+      # --- chemistry ---
+      - rdkit==2026.9.2
+      - selfies==1.0.4          # PINNED: see note above
+
+      # --- scientific stack ---
+      - numpy==2.2.6
+      - pandas==2.3.3
+      - scipy==1.15.3
+      - scikit-learn==1.7.2
+      - matplotlib==3.10.9
+      - seaborn==0.13.2
+      - joblib==1.6.0
+      - tqdm==4.70.1
+
+      # --- generative model ---
+      - torch==2.14.1+cpu
+      - transformers==5.20.2
+      - accelerate==1.15.0
+
+      # --- notebooks and QA ---
+      - jupyter
+      - nbconvert==7.17.2
+      - ipykernel
+      - nbstripout==0.9.2
+      - pytest==9.2.0
