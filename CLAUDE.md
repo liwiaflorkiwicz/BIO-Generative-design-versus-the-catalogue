@@ -51,9 +51,14 @@ first attempt. Violating one is a bug, not a style choice.
 
 ## 4. Pipeline
 
-Each stage is a module in `src/` with a thin notebook in `notebooks/` that calls
-it and renders figures. Stages communicate through files, never through
-in-memory state. Each runs standalone.
+Each stage is a module in `src/` driven by a thin runner in `scripts/`.
+Stages communicate through files, never through in-memory state. Each runs
+standalone.
+
+**Notebooks are out of scope** (decided 8 Dec). The runners are reproducible,
+committed, and each writes its numbers to `results/`, which is what rule 5
+actually requires; the narration a notebook would carry belongs in `docs/` and
+in the report. Revisit only if the examiner asks for notebooks specifically.
 
 ```
 00_setup       environment.yml, seeds, path config
@@ -227,11 +232,12 @@ committed.
   `chemgpt-generation`; never rewrite their history.
 - **Commit per working stage**, with the reproducing command in the message.
   Small and verifiable beats one large drop.
-- **Strip notebook outputs before commit** (the first attempt committed 430 KB of
-  embedded output per notebook).
-- **Run it, don't assume it.** Notebooks execute headlessly via `nbconvert` and
-  must exit clean before being committed. A stage is not done because the code
-  looks right.
+- **Strip notebook outputs before commit**, should notebooks ever return (the
+  first attempt committed 430 KB of embedded output per notebook).
+- **Run it, don't assume it.** Every runner must exit clean before its stage
+  is committed, and the numbers in `docs/` come from that run. A stage is not
+  done because the code looks right. Compile-check any scripted patch
+  (`py_compile`) before running it.
 - **Report honestly.** Failed steps, weak results and failed controls go in as
   limitations. Negative results answer the question too — the brief itself calls
   the catalogue "the baseline that is cheap and often wins", so a catalogue win
@@ -254,7 +260,7 @@ committed.
 ## 9. Definition of done
 
 - [ ] `environment.yml` reproduces the environment from clean
-- [ ] Every notebook runs top to bottom from a fresh clone, no manual steps
+- [ ] Every stage runner executes from a fresh clone, no manual steps
 - [ ] Curation filtered, documented, provenance recorded
 - [ ] Scoring function: ≥2 families, grouped CV with error bars, uncertainty
 - [ ] All four generator gates pass and are recorded
