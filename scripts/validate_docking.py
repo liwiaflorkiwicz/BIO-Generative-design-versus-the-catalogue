@@ -29,7 +29,14 @@ CANDIDATES = [
     ("1KE7", "LS3"),   # 2.00 A, a classic CDK2 docking benchmark
     ("1DI8", "DTQ"),   # 2.20 A, 4-anilinoquinazoline
 ]
+#: Phase 1 -- screen all candidates cheaply to find which receptor is usable.
 SEEDS = [42, 1, 7, 2024]
+SCREEN_EXHAUSTIVENESS = 32
+#: Phase 2 -- confirm the survivor with more sampling and more seeds.
+#: Each seed varies BOTH the ETKDG input conformer and Vina's search, so this
+#: measures the whole pipeline's reproducibility, not just the search.
+CONFIRM_SEEDS = [42, 1, 7, 2024, 31337, 5]
+CONFIRM_EXHAUSTIVENESS = 64
 
 
 def validate(pdb_id: str, lig: str) -> dict:
@@ -55,25 +62,46 @@ def validate(pdb_id: str, lig: str) -> dict:
 
     receptor_pdbqt, box = docking.prepare_receptor(fixed, rec_dir / pdb_id, crystal)
 
-    per_seed = []
-    for seed in SEEDS:
-        top, rmsds, affinities = docking.redock_rmsd(
-            receptor_pdbqt, box, crystal, pose_dir / f"seed{seed}", seed=seed
-        )
-        per_seed.append({"seed": seed, "top_rmsd": round(top, 2),
+    def run(seeds, exh, tag):
+        rows = []
+        for seed in seeds:
+            top, rmsds, affinities = docking.redock_rmsd(
+                receptor_pdbqt, box, crystal, pose_dir / f"{tag}_seed{seed}",
+                seed=seed, exhaustiveness=exh)
+            rows.append({"seed": seed, "top_rmsd": round(top, 2),
                          "best_rmsd": round(min(rmsds), 2),
                          "top_affinity": affinities[0] if affinities else None})
-        print(f"    seed {seed:<5} top {top:5.2f} A   best-of-{len(rmsds)} {min(rmsds):5.2f} A")
+            print(f"    exh {exh:<4} seed {seed:<6} top {top:5.2f} A   "
+                  f"best-of-{len(rmsds)} {min(rmsds):5.2f} A")
+        return rows
 
-    tops = [s["top_rmsd"] for s in per_seed]
-    passed = all(t < docking.RMSD_PASS for t in tops)
-    print(f"  --> top-pose RMSD {min(tops):.2f}-{max(tops):.2f} A across {len(SEEDS)} seeds"
-          f"  {'PASS' if passed else 'FAIL'}")
+    screen = run(SEEDS, SCREEN_EXHAUSTIVENESS, "screen")
+    tops = [s["top_rmsd"] for s in screen]
+    n_pass = sum(t < docking.RMSD_PASS for t in tops)
+    print(f"  --> screen (exh {SCREEN_EXHAUSTIVENESS}): {n_pass}/{len(tops)} seeds under "
+          f"{docking.RMSD_PASS} A, range {min(tops):.2f}-{max(tops):.2f}")
 
     return {"pdb_id": pdb_id, "ligand": lig, "smiles": smiles,
             "heavy_atoms": mol.GetNumAtoms(), "rotatable_bonds": n_rot,
-            "box": docking.box_from_ligand(crystal), "seeds": per_seed,
-            "top_rmsd_range": [min(tops), max(tops)], "passed": passed}
+            "box": docking.box_from_ligand(crystal), "seeds": screen,
+            "top_rmsd_range": [min(tops), max(tops)],
+            "seeds_passing": n_pass, "passed": n_pass == len(tops),
+            "_runner": run}
+
+
+def confirm(entry: dict) -> dict:
+    """Re-run the best candidate with more sampling and more seeds."""
+    print(f"\n{'=' * 60}\nCONFIRM {entry['pdb_id']} at exhaustiveness "
+          f"{CONFIRM_EXHAUSTIVENESS}\n{'=' * 60}")
+    rows = entry.pop("_runner")(CONFIRM_SEEDS, CONFIRM_EXHAUSTIVENESS, "confirm")
+    tops = [r["top_rmsd"] for r in rows]
+    n_pass = sum(t < docking.RMSD_PASS for t in tops)
+    print(f"  --> confirm: {n_pass}/{len(tops)} seeds under {docking.RMSD_PASS} A, "
+          f"range {min(tops):.2f}-{max(tops):.2f}")
+    return {"exhaustiveness": CONFIRM_EXHAUSTIVENESS, "seeds": rows,
+            "top_rmsd_range": [min(tops), max(tops)],
+            "seeds_passing": n_pass, "n_seeds": len(tops),
+            "passed": n_pass == len(tops)}
 
 
 def main() -> None:
@@ -87,14 +115,30 @@ def main() -> None:
             results.append({"pdb_id": pdb_id, "ligand": lig,
                             "error": str(exc), "passed": False})
 
-    winners = [r for r in results if r.get("passed")]
+    # Best candidate = most seeds passing, tie-broken by the worst RMSD seen.
+    ranked = sorted((r for r in results if "error" not in r),
+                    key=lambda r: (-r["seeds_passing"], r["top_rmsd_range"][1]))
+    confirmation = None
+    chosen = None
+    if ranked:
+        best = ranked[0]
+        confirmation = confirm(best)
+        confirmation["pdb_id"] = best["pdb_id"]
+        chosen = best["pdb_id"] if confirmation["passed"] else None
+    for r in results:
+        r.pop("_runner", None)
+
     payload = {
         "criterion": f"top-pose heavy-atom RMSD < {docking.RMSD_PASS} A on every seed",
-        "seeds": SEEDS,
-        "exhaustiveness": docking.EXHAUSTIVENESS,
+        "note": ("Each seed varies the ETKDG input conformer AND Vina's search, so "
+                 "this measures reproducibility of the whole pipeline. Phase 1 "
+                 "screens candidates cheaply; phase 2 confirms the survivor with "
+                 "more sampling."),
+        "screen": {"seeds": SEEDS, "exhaustiveness": SCREEN_EXHAUSTIVENESS},
         "box_padding": docking.BOX_PADDING,
         "candidates": results,
-        "chosen": winners[0]["pdb_id"] if winners else None,
+        "confirmation": confirmation,
+        "chosen": chosen,
     }
     out = config.RESULTS / "docking_validation.json"
     out.write_text(json.dumps(payload, indent=2))
@@ -107,7 +151,12 @@ def main() -> None:
         lo, hi = r["top_rmsd_range"]
         print(f"  {r['pdb_id']}/{r['ligand']}: top {lo:.2f}-{hi:.2f} A  "
               f"({r['heavy_atoms']} heavy, {r['rotatable_bonds']} rot)  "
-              f"{'PASS' if r['passed'] else 'FAIL'}")
+              f"{r['seeds_passing']}/{len(SEEDS)} seeds pass")
+    if confirmation:
+        lo, hi = confirmation["top_rmsd_range"]
+        print(f"  confirm {confirmation['pdb_id']} @ exh {confirmation['exhaustiveness']}: "
+              f"{lo:.2f}-{hi:.2f} A, {confirmation['seeds_passing']}/"
+              f"{confirmation['n_seeds']} seeds pass")
     print(f"\nchosen receptor: {payload['chosen']}")
     print(f"wrote {out}")
 

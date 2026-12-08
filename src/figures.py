@@ -116,3 +116,69 @@ def dataset_check_figure(
     fig.savefig(out_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def qsar_figure(oof: dict, inactives_pred, train_pic50, ad_bins, cal_bins,
+                cv_summary: dict, out_path: Path) -> Path:
+    """Three panels: is it accurate, does it know when it isn't, can it be fooled."""
+    use_report_style()
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.0))
+    pred, true = oof["pred"], oof["true"]
+
+    # --- A. out-of-fold parity ---------------------------------------------
+    ax = axes[0]
+    ax.scatter(true, pred, s=9, alpha=0.35, color=SERIES_1, linewidths=0)
+    lims = [min(true.min(), pred.min()) - 0.3, max(true.max(), pred.max()) + 0.3]
+    ax.plot(lims, lims, "--", color=TEXT_PRIMARY, linewidth=1.1)
+    rf = cv_summary["random_forest"]
+    ax.set(xlim=lims, ylim=lims, title="A  Out-of-fold predictions",
+           xlabel="Experimental pIC50", ylabel="Predicted pIC50")
+    ax.annotate(f"R² = {rf['r2']['mean']:.3f} ± {rf['r2']['std']:.3f}\n"
+                f"RMSE = {rf['rmse']['mean']:.3f} ± {rf['rmse']['std']:.3f}\n"
+                f"ρ = {rf['spearman']['mean']:.3f}",
+                xy=(0.04, 0.96), xycoords="axes fraction", va="top",
+                fontsize=8.5, color=TEXT_SECONDARY)
+
+    # --- B. calibration: does claimed uncertainty match real error? --------
+    ax = axes[1]
+    xs = [b["mean_predicted_sd"] for b in cal_bins]
+    ys = [b["observed_rmse"] for b in cal_bins]
+    lim = [0, max(xs + ys) * 1.15]
+    ax.plot(lim, lim, "--", color=TEXT_PRIMARY, linewidth=1.1, label="perfectly calibrated")
+    ax.plot(xs, ys, "o-", color=SERIES_1, linewidth=2, markersize=8, label="observed")
+    ax.set(xlim=lim, ylim=lim, title="B  Uncertainty calibration",
+           xlabel="Predicted sd across trees", ylabel="Observed RMSE in bin")
+    ax.legend(loc="lower right")
+
+    ax2 = ax.inset_axes([0.07, 0.62, 0.36, 0.33])
+    lo = [f"{b['similarity_range'][0]:.2f}" for b in ad_bins]
+    ax2.bar(range(len(ad_bins)), [b["mae"] for b in ad_bins], color=SERIES_2, width=0.7)
+    ax2.set_xticks(range(len(ad_bins)))
+    ax2.set_xticklabels(lo, fontsize=6.5)
+    ax2.tick_params(labelsize=6.5)
+    ax2.set_title("MAE by Tanimoto to train", fontsize=7, pad=2)
+    ax2.grid(False)
+
+    # --- C. can it be fooled? ----------------------------------------------
+    ax = axes[2]
+    bins = np.linspace(3.5, 10, 34)
+    ax.hist(train_pic50, bins=bins, color=SERIES_1, alpha=0.85,
+            label=f"Training actives (n={len(train_pic50):,})", density=True)
+    ax.hist(inactives_pred, bins=bins, color=SERIES_2, alpha=0.8,
+            label=f"Predicted, known inactives (n={len(inactives_pred):,})", density=True)
+    ax.axvline(float(np.median(train_pic50)), color=TEXT_PRIMARY,
+               linestyle="--", linewidth=1.1)
+    ax.set(title="C  Known inactives are scored as average",
+           xlabel="pIC50 (measured for actives, predicted for inactives)",
+           ylabel="Density")
+    ax.legend(loc="upper left", fontsize=7.5)
+    ax.annotate(f"mean predicted {np.mean(inactives_pred):.2f}\n"
+                f"vs measured bound ≤ 4.84",
+                xy=(0.97, 0.55), xycoords="axes fraction", ha="right",
+                fontsize=8, color=TEXT_SECONDARY)
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

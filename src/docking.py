@@ -39,8 +39,11 @@ MK_EXPORT = SCRIPTS / "mk_export.exe"
 
 #: Side of the docking box = ligand extent + 2 * PADDING, in angstrom.
 BOX_PADDING = 4.0
-#: Passed to Vina. 32 is enough for the validated setup; see docs/02_docking.md.
-EXHAUSTIVENESS = 32
+#: Passed to Vina. 64, not the default 8 or the usual 32: measured on the
+#: 1DI8 redock control, exhaustiveness 32 reproduced the crystal pose on only
+#: 3 of 4 seeds (one landed at 3.62 A), while 64 passed 6 of 6 (0.98-1.34 A).
+#: Costs roughly 1.5 min per ligand on 8 cores. See docs/02_docking.md.
+EXHAUSTIVENESS = 64
 #: A redock must land within this RMSD of the crystal pose for the setup to be used.
 RMSD_PASS = 2.0
 

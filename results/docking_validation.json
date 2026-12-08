@@ -1,0 +1,198 @@
+{
+  "criterion": "top-pose heavy-atom RMSD < 2.0 A on every seed",
+  "seeds": [
+    42,
+    1,
+    7,
+    2024
+  ],
+  "exhaustiveness": 32,
+  "box_padding": 4.0,
+  "candidates": [
+    {
+      "pdb_id": "1H00",
+      "ligand": "FAP",
+      "smiles": "CN(C)CC(O)COc1ccc(Nc2cc(Nc3c(F)cccc3F)ncn2)cc1",
+      "heavy_atoms": 30,
+      "rotatable_bonds": 9,
+      "box": {
+        "center_x": 1.97,
+        "center_y": 27.559,
+        "center_z": 8.825,
+        "size_x": 18.3,
+        "size_y": 21.9,
+        "size_z": 14.8
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "top_rmsd": 6.84,
+          "best_rmsd": 2.95,
+          "top_affinity": -8.547
+        },
+        {
+          "seed": 1,
+          "top_rmsd": 6.66,
+          "best_rmsd": 2.96,
+          "top_affinity": -8.412
+        },
+        {
+          "seed": 7,
+          "top_rmsd": 6.73,
+          "best_rmsd": 4.88,
+          "top_affinity": -8.614
+        },
+        {
+          "seed": 2024,
+          "top_rmsd": 6.28,
+          "best_rmsd": 2.83,
+          "top_affinity": -8.347
+        }
+      ],
+      "top_rmsd_range": [
+        6.28,
+        6.84
+      ],
+      "passed": false
+    },
+    {
+      "pdb_id": "1OIT",
+      "ligand": "HDT",
+      "smiles": "NS(=O)(=O)c1ccc(Nc2nccc(-c3cnc4ccccn34)n2)cc1",
+      "heavy_atoms": 26,
+      "rotatable_bonds": 4,
+      "box": {
+        "center_x": 11.532,
+        "center_y": -9.361,
+        "center_z": 10.502,
+        "size_x": 17.5,
+        "size_y": 13.3,
+        "size_z": 16.2
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "top_rmsd": 2.79,
+          "best_rmsd": 1.09,
+          "top_affinity": -8.916
+        },
+        {
+          "seed": 1,
+          "top_rmsd": 2.8,
+          "best_rmsd": 1.09,
+          "top_affinity": -8.924
+        },
+        {
+          "seed": 7,
+          "top_rmsd": 1.09,
+          "best_rmsd": 1.09,
+          "top_affinity": -9.222
+        },
+        {
+          "seed": 2024,
+          "top_rmsd": 0.97,
+          "best_rmsd": 0.97,
+          "top_affinity": -9.518
+        }
+      ],
+      "top_rmsd_range": [
+        0.97,
+        2.8
+      ],
+      "passed": false
+    },
+    {
+      "pdb_id": "1KE7",
+      "ligand": "LS3",
+      "smiles": "O=C1Nc2ccc(-c3cnco3)cc2C1=CNc1ccc2c(c1)CS(=O)(=O)C2",
+      "heavy_atoms": 28,
+      "rotatable_bonds": 3,
+      "box": {
+        "center_x": -9.11,
+        "center_y": 48.315,
+        "center_z": 11.804,
+        "size_x": 15.9,
+        "size_y": 17.5,
+        "size_z": 19.7
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "top_rmsd": 6.57,
+          "best_rmsd": 2.34,
+          "top_affinity": -9.643
+        },
+        {
+          "seed": 1,
+          "top_rmsd": 2.45,
+          "best_rmsd": 1.54,
+          "top_affinity": -9.966
+        },
+        {
+          "seed": 7,
+          "top_rmsd": 2.42,
+          "best_rmsd": 1.53,
+          "top_affinity": -9.972
+        },
+        {
+          "seed": 2024,
+          "top_rmsd": 1.93,
+          "best_rmsd": 1.93,
+          "top_affinity": -10.45
+        }
+      ],
+      "top_rmsd_range": [
+        1.93,
+        6.57
+      ],
+      "passed": false
+    },
+    {
+      "pdb_id": "1DI8",
+      "ligand": "DTQ",
+      "smiles": "COc1cc2ncnc(Nc3cccc(O)c3)c2cc1OC",
+      "heavy_atoms": 22,
+      "rotatable_bonds": 4,
+      "box": {
+        "center_x": -8.773,
+        "center_y": 50.057,
+        "center_z": 12.795,
+        "size_x": 15.6,
+        "size_y": 14.9,
+        "size_z": 18.0
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "top_rmsd": 1.0,
+          "best_rmsd": 1.0,
+          "top_affinity": -8.988
+        },
+        {
+          "seed": 1,
+          "top_rmsd": 1.13,
+          "best_rmsd": 1.13,
+          "top_affinity": -8.929
+        },
+        {
+          "seed": 7,
+          "top_rmsd": 1.09,
+          "best_rmsd": 1.09,
+          "top_affinity": -8.964
+        },
+        {
+          "seed": 2024,
+          "top_rmsd": 3.62,
+          "best_rmsd": 1.29,
+          "top_affinity": -8.329
+        }
+      ],
+      "top_rmsd_range": [
+        1.0,
+        3.62
+      ],
+      "passed": false
+    }
+  ],
+  "chosen": null
+}
