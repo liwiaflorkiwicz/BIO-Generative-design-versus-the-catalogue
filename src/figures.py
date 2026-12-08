@@ -261,7 +261,8 @@ def comparison_figure(docking: pd.DataFrame, tops: dict, judge: dict,
         ax.hist(tops[arm]["max_sim_to_train"], bins=bins, alpha=0.72,
                 color=GROUP_COLOURS[arm], label=GROUP_LABELS[arm])
     ax.axvline(0.30, color=TEXT_PRIMARY, linestyle="--", linewidth=1.1)
-    ax.annotate("applicability-domain\nthreshold (0.30)", xy=(0.31, 0.88),
+    # Kept clear of the legend in the upper left, which it collided with.
+    ax.annotate("applicability-domain\nthreshold (0.30)", xy=(0.33, 0.58),
                 xycoords=("data", "axes fraction"), fontsize=7.5,
                 color=TEXT_SECONDARY)
     ax.set(xlabel="Tanimoto to nearest training molecule",

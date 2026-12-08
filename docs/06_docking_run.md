@@ -102,7 +102,45 @@ it is the right thing to be nervous about.
 
 ## Results
 
-*Pending — see `results/05_docking_report.json` once the run completes.*
+208 minutes of compute for 140 ligands. Redock control **1.00 A**.
+
+| group | docked | mean | median | best |
+|---|---|---|---|---|
+| catalogue | **50/50** | -8.463 | -8.37 | -10.71 |
+| generative | **47/50** | -8.926 | -8.90 | -10.74 |
+| known_actives | 20/20 | -9.381 | -9.44 | -11.95 |
+| known_inactives | 20/20 | -9.249 | -9.33 | -10.76 |
+
+### Attrition
+
+**Three generative molecules could not be docked**, all with the same core
+and all failing at `3D embedding failed`:
+
+```
+CC(C)COC(=O)c1cc2ccc1NC(=O)C2=CNc1ccc(S(N)(=O)=O)cc1
+CC(C)CC(C)OC(=O)c1cc2ccc1NC(=O)C2=CNc1ccc(S(N)(=O)=O)cc1
+CC(C)CC(=O)c1cc2ccc1NC(=O)C2=CNc1ccc(S(N)(=O)=O)cc1
+```
+
+`c1cc2ccc1NC(=O)C2=` puts a three-atom bridge across two non-adjacent
+benzene carbons: a severely strained bridged aromatic that RDKit's ETKDG
+cannot embed. These are valid SMILES for molecules that **cannot exist in
+three dimensions**. The QSAR scored them highly because ECFP4 fingerprints
+encode 2D connectivity and know nothing about geometry.
+
+The catalogue lost none — its molecules are purchasable compounds that
+physically exist. That all three failures share one scaffold also fits the
+mode collapse measured in stage 04.
+
+Arm B is therefore compared at n=47 against the catalogue's n=50, reported
+rather than hidden.
+
+### A note on timing
+
+Generative ligands took ~2.4 min each against the catalogue's ~1.3. Vina's
+cost scales with rotatable bonds and molecular size, so the docking clock
+independently corroborates what the descriptors said: Arm B's molecules are
+larger and floppier.
 
 ## Limitations
 

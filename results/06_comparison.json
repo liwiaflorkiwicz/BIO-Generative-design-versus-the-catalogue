@@ -1,0 +1,210 @@
+{
+  "question": "Does a generative model propose better molecules than screening a catalogue with the same scoring function?",
+  "matched_budget": 16197,
+  "attrition": {
+    "catalogue": {
+      "n": 50,
+      "docked": 50,
+      "failed": 0
+    },
+    "generative": {
+      "n": 50,
+      "docked": 47,
+      "failed": 3
+    },
+    "known_actives": {
+      "n": 20,
+      "docked": 20,
+      "failed": 0
+    },
+    "known_inactives": {
+      "n": 20,
+      "docked": 20,
+      "failed": 0
+    }
+  },
+  "judge_validation": {
+    "a": "known_actives",
+    "b": "known_inactives",
+    "n_a": 20,
+    "n_b": 20,
+    "mean_a": -9.381,
+    "mean_b": -9.249,
+    "median_a": -9.384,
+    "median_b": -9.192,
+    "best_a": -11.95,
+    "best_b": -10.76,
+    "mean_difference_kcal": -0.132,
+    "ci95_kcal": [
+      -0.715,
+      0.417
+    ],
+    "mannwhitney_u": 203.5,
+    "p_value": 0.9353194228772207,
+    "cliffs_delta": 0.018,
+    "effect_size": "negligible",
+    "significant_at_0.05": false,
+    "judge_usable": false,
+    "interpretation": "Docking does NOT separate known actives from known inactives on this target. Docking scores below rank molecules by what Vina's function rewards -- largely size and lipophilicity -- not by measured activity. Every comparison that follows must be read with that limitation, and no arm can be called 'better' on docking alone."
+  },
+  "head_to_head": {
+    "a": "generative",
+    "b": "catalogue",
+    "n_a": 47,
+    "n_b": 50,
+    "mean_a": -8.926,
+    "mean_b": -8.463,
+    "median_a": -8.89,
+    "median_b": -8.37,
+    "best_a": -10.74,
+    "best_b": -10.71,
+    "mean_difference_kcal": -0.463,
+    "ci95_kcal": [
+      -0.787,
+      -0.141
+    ],
+    "mannwhitney_u": 1540.0,
+    "p_value": 0.008510317503063579,
+    "cliffs_delta": 0.311,
+    "effect_size": "small",
+    "significant_at_0.05": true
+  },
+  "versus_controls": {
+    "generative_vs_known_actives": {
+      "a": "generative",
+      "b": "known_actives",
+      "n_a": 47,
+      "n_b": 20,
+      "mean_a": -8.926,
+      "mean_b": -9.381,
+      "median_a": -8.89,
+      "median_b": -9.384,
+      "best_a": -10.74,
+      "best_b": -11.95,
+      "mean_difference_kcal": 0.455,
+      "ci95_kcal": [
+        -0.004,
+        0.945
+      ],
+      "mannwhitney_u": 336.0,
+      "p_value": 0.06737450111680988,
+      "cliffs_delta": -0.285,
+      "effect_size": "small",
+      "significant_at_0.05": false
+    },
+    "generative_vs_known_inactives": {
+      "a": "generative",
+      "b": "known_inactives",
+      "n_a": 47,
+      "n_b": 20,
+      "mean_a": -8.926,
+      "mean_b": -9.249,
+      "median_a": -8.89,
+      "median_b": -9.192,
+      "best_a": -10.74,
+      "best_b": -10.76,
+      "mean_difference_kcal": 0.323,
+      "ci95_kcal": [
+        -0.129,
+        0.769
+      ],
+      "mannwhitney_u": 349.5,
+      "p_value": 0.10013241488602653,
+      "cliffs_delta": -0.256,
+      "effect_size": "small",
+      "significant_at_0.05": false
+    },
+    "catalogue_vs_known_actives": {
+      "a": "catalogue",
+      "b": "known_actives",
+      "n_a": 50,
+      "n_b": 20,
+      "mean_a": -8.463,
+      "mean_b": -9.381,
+      "median_a": -8.37,
+      "median_b": -9.384,
+      "best_a": -10.71,
+      "best_b": -11.95,
+      "mean_difference_kcal": 0.917,
+      "ci95_kcal": [
+        0.472,
+        1.399
+      ],
+      "mannwhitney_u": 220.0,
+      "p_value": 0.00027943834508234,
+      "cliffs_delta": -0.56,
+      "effect_size": "large",
+      "significant_at_0.05": true
+    },
+    "catalogue_vs_known_inactives": {
+      "a": "catalogue",
+      "b": "known_inactives",
+      "n_a": 50,
+      "n_b": 20,
+      "mean_a": -8.463,
+      "mean_b": -9.249,
+      "median_a": -8.37,
+      "median_b": -9.192,
+      "best_a": -10.71,
+      "best_b": -10.76,
+      "mean_difference_kcal": 0.785,
+      "ci95_kcal": [
+        0.336,
+        1.219
+      ],
+      "mannwhitney_u": 243.0,
+      "p_value": 0.0008541021796380841,
+      "cliffs_delta": -0.514,
+      "effect_size": "large",
+      "significant_at_0.05": true
+    }
+  },
+  "exploitation": {
+    "catalogue": {
+      "n": 50,
+      "mean_pred_pIC50": 7.104,
+      "mean_affinity": -8.463,
+      "spearman_qsar_vs_docking": -0.031,
+      "p_value": 0.8293721484376042
+    },
+    "generative": {
+      "n": 47,
+      "mean_pred_pIC50": 8.224,
+      "mean_affinity": -8.926,
+      "spearman_qsar_vs_docking": 0.277,
+      "p_value": 0.059594628792616934
+    }
+  },
+  "qsar_advantage_log_units": 1.12,
+  "docking_advantage_kcal": 0.463,
+  "profiles": {
+    "catalogue": {
+      "arm": "catalogue",
+      "n": 50,
+      "mean_pred_pIC50": 7.104,
+      "mean_QED": 0.749,
+      "mean_SA": 2.655,
+      "mean_MolWt": 374.8,
+      "mean_LogP": 2.31,
+      "mean_sim_to_train": 0.294,
+      "max_sim_to_train": 0.415,
+      "distinct_scaffolds": 50,
+      "scaffold_diversity": 1.0,
+      "fraction_in_domain": 0.38
+    },
+    "generative": {
+      "arm": "generative",
+      "n": 50,
+      "mean_pred_pIC50": 8.22,
+      "mean_QED": 0.504,
+      "mean_SA": 3.099,
+      "mean_MolWt": 419.1,
+      "mean_LogP": 3.43,
+      "mean_sim_to_train": 0.709,
+      "max_sim_to_train": 0.951,
+      "distinct_scaffolds": 28,
+      "scaffold_diversity": 0.56,
+      "fraction_in_domain": 1.0
+    }
+  }
+}

@@ -10,41 +10,41 @@
   },
   "groups": {
     "catalogue": {
-      "n": 3,
-      "n_docked": 3,
+      "n": 50,
+      "n_docked": 50,
       "n_failed": 0,
-      "mean": -8.393,
-      "median": -8.421,
-      "best": -8.626,
-      "std": 0.248
+      "mean": -8.463,
+      "median": -8.37,
+      "best": -10.71,
+      "std": 0.823
     },
     "generative": {
-      "n": 3,
-      "n_docked": 3,
-      "n_failed": 0,
-      "mean": -8.576,
-      "median": -8.488,
-      "best": -8.795,
-      "std": 0.191
+      "n": 50,
+      "n_docked": 47,
+      "n_failed": 3,
+      "mean": -8.926,
+      "median": -8.89,
+      "best": -10.74,
+      "std": 0.81
     },
     "known_actives": {
-      "n": 3,
-      "n_docked": 3,
+      "n": 20,
+      "n_docked": 20,
       "n_failed": 0,
-      "mean": -9.122,
-      "median": -9.079,
-      "best": -9.284,
-      "std": 0.145
+      "mean": -9.381,
+      "median": -9.384,
+      "best": -11.95,
+      "std": 0.949
     },
     "known_inactives": {
-      "n": 3,
-      "n_docked": 3,
+      "n": 20,
+      "n_docked": 20,
       "n_failed": 0,
-      "mean": -9.631,
-      "median": -9.761,
-      "best": -10.02,
-      "std": 0.467
+      "mean": -9.249,
+      "median": -9.192,
+      "best": -10.76,
+      "std": 0.895
     }
   },
-  "total_minutes": 27.5
+  "total_minutes": 207.7
 }

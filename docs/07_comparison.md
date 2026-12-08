@@ -132,7 +132,104 @@ unremarkable molecules is not the same as a good result.
 
 ## Results
 
-*Pending — see `results/06_comparison.json`.*
+### 1. The judge failed
+
+| | mean | best |
+|---|---|---|
+| known actives (n=20) | **-9.381** | -11.95 |
+| known inactives (n=20) | **-9.249** | -10.76 |
+
+**p = 0.935, Cliff's delta = +0.018 (negligible).** Docking cannot separate
+a potent CDK2 inhibitor from a compound measured as inactive against CDK2.
+
+The governing number: the active/inactive gap is **0.13 kcal/mol and not
+significant**, while the gap between the arms is **0.46**. The difference
+between molecules that work and molecules that do not is *smaller than the
+difference between the arms*, so no docking gap here can be read as a
+difference in binding.
+
+### 2. Head-to-head
+
+| arm | n | mean | best |
+|---|---|---|---|
+| catalogue | 50/50 | -8.463 | -10.71 |
+| generative | 47/50 | **-8.926** | -10.74 |
+
+Difference **-0.46 kcal/mol**, 95% CI [-0.79, -0.14], **p = 0.0085**,
+Cliff's delta +0.31 (small).
+
+Significant, small, and **not interpretable as potency** given section 1.
+The defensible statement is *"Vina scores Arm B's molecules slightly
+better"*, not *"Arm B's molecules bind better"*.
+
+Both arms dock **worse than both controls**. The catalogue is significantly
+worse than even the known inactives (+0.79 kcal/mol, p = 0.0009, large).
+This fits the diagnosis: Vina rewards size and lipophilicity, and ChEMBL
+compounds -- active or not -- are larger and greasier than screening stock.
+
+| comparison | difference | p | delta |
+|---|---|---|---|
+| generative vs known_actives | +0.46 | 0.067 | -0.28 (small) |
+| generative vs known_inactives | +0.32 | 0.100 | -0.26 (small) |
+| catalogue vs known_actives | +0.92 | 0.0003 | -0.56 (large) |
+| catalogue vs known_inactives | +0.79 | 0.0009 | -0.51 (large) |
+
+### 3. Exploitation
+
+```
+Arm B advantage on the QSAR it optimised:  +1.12 log units
+Arm B advantage on docking:                +0.46 kcal/mol
+
+Spearman(QSAR, docking)   catalogue:  -0.031
+                          generative: +0.277
+```
+
+Within the catalogue arm the QSAR score has **no relationship whatsoever**
+with docking. The surrogate and the physics-based judge are essentially
+uncorrelated, which is the deeper problem behind section 1: it is not only
+that docking cannot rank actives, but that the two scoring functions do not
+measure the same thing at all.
+
+### 4. Multi-criteria profile
+
+| | catalogue | generative |
+|---|---|---|
+| QSAR predicted pIC50 | 7.104 | **8.220** |
+| QED | **0.749** | 0.504 |
+| SA score | **2.66** | 3.10 |
+| similarity to training set | **0.294** | 0.709 |
+| scaffold diversity | **50/50** | 28/50 |
+| fraction in applicability domain | 0.38 | **1.00** |
+| failed to embed in 3D | **0** | **3** |
+
+![comparison](../results/06_comparison.png)
+
+## The answer
+
+**No -- not demonstrably.**
+
+The generative model produces molecules the surrogate scores far higher
+(+1.12 log units) and that Vina scores slightly better (+0.46 kcal/mol,
+small effect). But that docking preference comes from an instrument which,
+on this target, cannot distinguish real actives from real inactives, so it
+cannot support a claim about binding.
+
+Everything that *can* be verified favours the catalogue: more drug-like
+(QED 0.75 vs 0.50), easier to synthesise (SA 2.7 vs 3.1), twice as diverse
+(50 distinct scaffolds vs 28), far more novel (Tanimoto 0.29 vs 0.71),
+purchasable today, and with no molecules that violate three-dimensional
+geometry.
+
+The brief called catalogue screening *"the baseline that is cheap and often
+wins"*. On this target, with this scoring function and this budget, it won.
+
+**The fairness caveat that belongs beside that conclusion:** only 38% of the
+catalogue's Top 50 sits inside the QSAR's applicability domain, against 100%
+of the generator's. Part of Arm B's QSAR lead is that it optimised *into*
+the region where the model is confident. That is high confidence in familiar
+chemistry, not better chemistry -- but it does mean the catalogue's QSAR
+scores are the less reliable ones, and the +1.12 log-unit gap overstates the
+real difference.
 
 ## What a fair conclusion will look like
 
