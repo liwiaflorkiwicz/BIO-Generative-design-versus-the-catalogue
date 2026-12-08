@@ -62,6 +62,10 @@ dependencies:
       # --- notebooks and QA ---
       - jupyter
       - nbconvert==7.17.2
+      # report/REPORT.md -> report/REPORT.pdf via scripts/build_report_pdf.py.
+      # Markdown -> HTML here, HTML -> PDF with headless Chrome, so no LaTeX
+      # toolchain is needed.
+      - markdown==3.10
       - ipykernel
       - nbstripout==0.9.2
       - pytest==9.2.0
