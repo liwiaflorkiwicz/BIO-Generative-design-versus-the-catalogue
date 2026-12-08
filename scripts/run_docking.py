@@ -87,7 +87,8 @@ def redock_control(receptor_pdbqt: Path, box: Path, crystal: Path) -> dict:
 
 
 def dock_group(name: str, smiles_list: list[str], receptor_pdbqt: Path, box: Path,
-               cache: dict, verbose: bool = True) -> list[dict]:
+               cache: dict, cache_path: Path | None = None,
+               verbose: bool = True) -> list[dict]:
     """Dock one group, skipping anything already in the cache."""
     out_dir = config.DOCKING / "poses" / name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -110,6 +111,11 @@ def dock_group(name: str, smiles_list: list[str], receptor_pdbqt: Path, box: Pat
             row["error"] = f"{type(exc).__name__}: {exc}"[:200]
         rows.append(row)
         cache[smi] = {k: v for k, v in row.items() if k != "group"}
+        # Flush after EVERY ligand, not once per group. Writing per group
+        # meant an interrupted run lost up to 50 ligands (~75 min of docking)
+        # rather than the one in flight.
+        if cache_path is not None:
+            cache_path.write_text(json.dumps(cache))
         if verbose and i % 5 == 0:
             rate = (time.time() - started) / i
             print(f"    {name}: {i}/{len(smiles_list)}  "
@@ -162,8 +168,8 @@ def main() -> None:
           f"{docking.EXHAUSTIVENESS} ---")
     for name, smiles_list in groups.items():
         print(f"\n  {name} ({len(smiles_list)} ligands)")
-        all_rows += dock_group(name, smiles_list, receptor_pdbqt, box, cache)
-        cache_path.write_text(json.dumps(cache))
+        all_rows += dock_group(name, smiles_list, receptor_pdbqt, box, cache,
+                               cache_path=cache_path)
 
     df = pd.DataFrame(all_rows)
     df.to_csv(proc / "docking_results.csv", index=False)
