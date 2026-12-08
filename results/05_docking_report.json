@@ -1,0 +1,50 @@
+{
+  "receptor": "1DI8",
+  "ligand": "DTQ",
+  "exhaustiveness": 64,
+  "redock_control": {
+    "top_rmsd": 1.0,
+    "best_rmsd": 1.0,
+    "top_affinity": -8.988,
+    "passed": true
+  },
+  "groups": {
+    "catalogue": {
+      "n": 3,
+      "n_docked": 3,
+      "n_failed": 0,
+      "mean": -8.393,
+      "median": -8.421,
+      "best": -8.626,
+      "std": 0.248
+    },
+    "generative": {
+      "n": 3,
+      "n_docked": 3,
+      "n_failed": 0,
+      "mean": -8.576,
+      "median": -8.488,
+      "best": -8.795,
+      "std": 0.191
+    },
+    "known_actives": {
+      "n": 3,
+      "n_docked": 3,
+      "n_failed": 0,
+      "mean": -9.122,
+      "median": -9.079,
+      "best": -9.284,
+      "std": 0.145
+    },
+    "known_inactives": {
+      "n": 3,
+      "n_docked": 3,
+      "n_failed": 0,
+      "mean": -9.631,
+      "median": -9.761,
+      "best": -10.02,
+      "std": 0.467
+    }
+  },
+  "total_minutes": 27.5
+}

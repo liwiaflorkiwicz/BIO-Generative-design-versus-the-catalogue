@@ -1,0 +1,13 @@
+group,canonical_smiles,affinity,error,all_affinities
+catalogue,CC(C)OC(=O)NC(Nc1ccc(S(N)(=O)=O)cc1)(C(F)(F)F)C(F)(F)F,-8.132,,"[-8.132, -8.097, -7.838, -7.609, -7.335, -7.303, -7.29, -7.281]"
+catalogue,COc1ccc(C(=O)NC(Nc2ccc(S(N)(=O)=O)cc2)C(Cl)(Cl)Cl)cc1,-8.421,,"[-8.421, -8.336, -8.306, -8.071, -8.022, -7.959, -7.958, -7.92, -7.824]"
+catalogue,Cc1cc(C)cc(OC(C)C(=O)Nc2ccc(S(N)(=O)=O)cc2)c1,-8.626,,"[-8.626, -8.608, -8.233, -8.224, -8.206, -8.205, -8.175, -8.158, -8.104]"
+generative,Cc1ncc(-c2nc(Nc3ccc(C(=O)CCCN)cc3)ncc2F)n1C(C)C,-8.445,,"[-8.445, -8.166, -8.161, -8.031, -7.886, -7.847, -7.797, -7.796]"
+generative,Cc1ncc(-c2nc(Nc3ccc(CCCCC(C)O)cc3)ncc2F)n1C(C)C,-8.795,,"[-8.795, -8.478, -8.277, -8.148, -8.112, -8.026, -8.004, -8.002, -7.965]"
+generative,CCC(O)CC(C)SC(=O)c1ccc(Nc2ncc(F)c(-c3cnc(C)n3C(C)C)n2)cc1,-8.488,,"[-8.488, -8.426, -8.074, -7.941, -7.91, -7.862, -7.845, -7.841, -7.823]"
+known_actives,O=[N+]([O-])c1cccc(Nc2nccc(-c3cnn4ncccc34)n2)c1,-9.079,,"[-9.079, -9.017, -8.964, -8.935, -8.933, -8.886, -8.865, -8.839, -8.745]"
+known_actives,NS(=O)(=O)c1ccc(Nc2cc(-c3ccc([N+](=O)[O-])cc3)[nH]n2)cc1,-9.284,,"[-9.284, -9.283, -9.232, -9.096, -8.943, -8.881, -8.845, -8.526, -8.252]"
+known_actives,Nc1ccc(-c2cc(Nc3ccc(S(N)(=O)=O)cc3)[nH]n2)cc1,-9.003,,"[-9.003, -8.992, -8.639, -8.502, -8.353, -8.144, -7.871, -7.826, -7.792]"
+known_inactives,CC1CN(Cc2ccc(Nc3ncc4cc(C(=O)N(C)C)n(C5CCCC5)c4n3)nc2)CCN1,-9.113,,"[-9.113, -8.975, -8.908, -8.73, -8.699, -8.692, -8.57, -8.342, -8.199]"
+known_inactives,CN1CCN(c2ccc(NC=C3C(=O)NC(=O)c4ccc(I)cc43)cc2)CC1,-10.02,,"[-10.02, -9.461, -9.284, -9.219, -9.147, -9.13, -9.029, -8.698, -8.647]"
+known_inactives,CC(C)N1CCC(c2ccc(Nc3ncc4cc(C(=O)N(C)C)n(C5CCCC5)c4n3)nc2)CC1,-9.761,,"[-9.761, -8.997, -8.577, -8.378, -8.358, -8.353, -8.132, -7.802]"

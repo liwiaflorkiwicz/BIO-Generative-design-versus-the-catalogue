@@ -31,3 +31,4 @@ Thumbs.db
 tests/_chemgpt_vocab.json
 docking/bin/
 docking/raw/
+docking/docking_cache.json
