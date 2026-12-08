@@ -1,0 +1,15 @@
+{
+  "compounds": 1767,
+  "held_out_inactives": 612,
+  "distinct_scaffolds": 804,
+  "singleton_scaffolds": 585,
+  "largest_scaffold_series": 68,
+  "median_pic50": 6.6,
+  "pic50_iqr": [
+    5.7,
+    7.51
+  ],
+  "median_mw": 417.3,
+  "median_clogp": 3.57,
+  "figure": "01_dataset_check.png"
+}

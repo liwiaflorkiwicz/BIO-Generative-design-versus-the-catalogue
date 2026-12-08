@@ -1,0 +1,127 @@
+{
+  "source_file": "CDK2_chembl.csv",
+  "target": {
+    "name": "CDK2",
+    "chembl": "CHEMBL301",
+    "uniprot": "P24941"
+  },
+  "rows_raw": 3692,
+  "compounds_final": 1767,
+  "filters": [
+    {
+      "filter": "raw export",
+      "rows_before": 3692,
+      "rows_after": 3692,
+      "removed": 0,
+      "rationale": "as downloaded from ChEMBL"
+    },
+    {
+      "filter": "target is CDK2",
+      "rows_before": 3692,
+      "rows_after": 3692,
+      "removed": 0,
+      "rationale": "CHEMBL301 only; guards against a mixed export"
+    },
+    {
+      "filter": "human target",
+      "rows_before": 3692,
+      "rows_after": 3692,
+      "removed": 0,
+      "rationale": "human CDK2 only"
+    },
+    {
+      "filter": "IC50 endpoint",
+      "rows_before": 3692,
+      "rows_after": 3692,
+      "removed": 0,
+      "rationale": "one endpoint; Ki/Kd are not comparable"
+    },
+    {
+      "filter": "binding assay (type B)",
+      "rows_before": 3692,
+      "rows_after": 3650,
+      "removed": 42,
+      "rationale": "exclude functional (F) and ADMET (A) assays"
+    },
+    {
+      "filter": "single-protein format",
+      "rows_before": 3650,
+      "rows_after": 3226,
+      "removed": 424,
+      "rationale": "direct CDK2 inhibition, not cell-based readouts"
+    },
+    {
+      "filter": "units are nM",
+      "rows_before": 3226,
+      "rows_after": 3141,
+      "removed": 85,
+      "rationale": "ug/mL cannot be converted without MW"
+    },
+    {
+      "filter": "exact measurement",
+      "rows_before": 3141,
+      "rows_after": 2440,
+      "removed": 701,
+      "rationale": "drop censored '>' '<' '>=' '<=': these are inactives, not values"
+    },
+    {
+      "filter": "no validity warning",
+      "rows_before": 2440,
+      "rows_after": 2435,
+      "removed": 5,
+      "rationale": "drop 'Outside typical range' and transcription errors"
+    },
+    {
+      "filter": "value and structure present",
+      "rows_before": 2435,
+      "rows_after": 2435,
+      "removed": 0,
+      "rationale": "both are required"
+    },
+    {
+      "filter": "structure parses",
+      "rows_before": 2435,
+      "rows_after": 2435,
+      "removed": 0,
+      "rationale": "RDKit must read the SMILES"
+    },
+    {
+      "filter": "organic elements only",
+      "rows_before": 2435,
+      "rows_after": 2419,
+      "removed": 16,
+      "rationale": "exclude metals and exotic elements: out of scope for both arms"
+    },
+    {
+      "filter": "MW in (150.0, 800.0)",
+      "rows_before": 2419,
+      "rows_after": 2410,
+      "removed": 9,
+      "rationale": "small-molecule range; both arms are restricted to it"
+    },
+    {
+      "filter": "deduplicate by structure",
+      "rows_before": 2410,
+      "rows_after": 1767,
+      "removed": 643,
+      "rationale": "median of repeat measurements; spread retained as pIC50_std"
+    }
+  ],
+  "pic50": {
+    "min": 3.92,
+    "max": 9.52,
+    "median": 6.6,
+    "q1": 5.7,
+    "q3": 7.51
+  },
+  "replicates": {
+    "compounds_with_repeats": 411,
+    "median_spread_of_repeats": 0.0
+  },
+  "stereochemistry": "removed (forced by ChemGPT vocabulary; see docs/00_environment.md)",
+  "held_out_inactives": {
+    "n": 612,
+    "definition": "Standard Relation '>' or '>=' at >= 1000 nM",
+    "use": "never trained on; the scoring function should rank these low. Used in stage 02 to measure how exploitable the QSAR is."
+  }
+}

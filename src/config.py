@@ -25,7 +25,9 @@ SEED = 42
 TARGET_NAME = "CDK2"
 TARGET_UNIPROT = "P24941"
 TARGET_CHEMBL = "CHEMBL301"
-RECEPTOR_PDB = "1H00"  # CDK2 co-crystal; the DUD-E CDK2 receptor
+RECEPTOR_PDB = "1DI8"      # validated by redocking: 1.00 A. See docs/02_docking.md.
+RECEPTOR_LIGAND = "DTQ"    # 4-anilinoquinazoline co-crystallised in 1DI8
+RECEPTOR_CHAIN = "A"
 
 CHEMBL_EXPORT = DATA_RAW / f"{TARGET_NAME}_chembl.csv"
 

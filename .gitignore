@@ -20,3 +20,5 @@ venv/
 Thumbs.db
 .DS_Store
 tests/_chemgpt_vocab.json
+docking/bin/
+docking/raw/

@@ -113,17 +113,21 @@ is recalling Arm A's molecules. Enforced by assertion.
 
 ### 05 — Docking
 
-- Receptor **PDB 1H00** (default; CDK2, used by the DUD-E benchmark, which also
-  supplies a ready decoy set). Overridable.
+- Receptor **PDB 1DI8**, chain A, reference ligand DTQ. Chosen because it is
+  the only one of four CDK2 co-crystals tested whose crystal pose Vina
+  reproduces on the top pose (1.00 A, stable 0.96-1.01 A over 5 seeds).
+  1H00 was the original default and **fails** at 9.16 A. See docs/02_docking.md.
 - Native-ligand coordinates define the box.
 - **Re-dock the native ligand as a positive control; accept the setup only if
   RMSD < 2 Å.** Record the value. An uncontrolled docking setup is indefensible.
 - Dock Top 50 from each arm, plus known potent actives and decoys, so both arms
   sit on a scale with a known top and bottom.
-- Stack: AutoDock Vina 1.2.5 Windows binary via subprocess, Meeko for ligand
-  prep, RDKit ETKDG for conformers, PDBFixer for receptor protonation. Receptor
-  prep is the one step not yet proven on Windows — **spike it first**. If it
-  resists, come back and ask; do not reach for Docker silently.
+- Stack (proven on this machine, no Docker): AutoDock Vina 1.2.7 Windows
+  binary via subprocess, Meeko 0.8 for receptor and ligand PDBQT, RDKit ETKDGv3
+  for conformers, PDBFixer in a separate `pdbfix` env for missing side chains.
+- **Never** silence Meeko with `--allow_bad_res`/`--default_altloc` without
+  first measuring the flagged residues' distance to the ligand: on 1H00 that
+  would have deleted Glu12 (4.2 A) and Lys9 (5.8 A) from the pocket wall.
 
 ### 06 — Comparison
 
@@ -221,7 +225,7 @@ committed.
 |---|---|---|
 | Budget | 100,000 QSAR scoring calls per arm | large enough for the catalogue to be a fair baseline, small enough for CPU |
 | Catalogue | ZINC20 drug-like, in-stock subset, sampled to budget | the brief names ZINC20 |
-| Receptor | PDB 1H00 | CDK2 co-crystal used by DUD-E, which also supplies decoys |
+| Receptor | PDB 1DI8 / DTQ | the only CDK2 structure of four tested that passes the redock control |
 | Generator | ChemGPT-19M (4.7M for smoke tests) | largest ChemGPT that runs overnight on this CPU |
 
 ## 9. Definition of done

@@ -37,6 +37,13 @@ dependencies:
       - rdkit==2026.9.2
       - selfies==1.0.4          # PINNED: see note above
 
+      # --- docking (AutoDock Vina binary: scripts/fetch_vina.py) ---
+      # Receptor repair needs PDBFixer/OpenMM, deliberately kept OUT of this
+      # environment. Create it once, separately:
+      #   conda create -n pdbfix -c conda-forge pdbfixer openmm python=3.11 -y
+      - meeko==0.8.0
+      - gemmi==0.7.5
+
       # --- scientific stack ---
       - numpy==2.2.6
       - pandas==2.3.3
