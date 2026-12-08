@@ -182,3 +182,95 @@ def qsar_figure(oof: dict, inactives_pred, train_pic50, ad_bins, cal_bins,
     fig.savefig(out_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+GROUP_COLOURS = {
+    "catalogue": SERIES_1,
+    "generative": SERIES_2,
+    "known_actives": "#4a4a4a",
+    "known_inactives": "#b0b0b0",
+}
+GROUP_LABELS = {
+    "catalogue": "Catalogue (Arm A)",
+    "generative": "Generative (Arm B)",
+    "known_actives": "Known actives",
+    "known_inactives": "Known inactives",
+}
+
+
+def comparison_figure(docking: pd.DataFrame, tops: dict, judge: dict,
+                      head_to_head: dict, out_path: Path) -> Path:
+    """Three panels: is the judge usable, who wins, and was the model gamed."""
+    import numpy as np
+    use_report_style()
+    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.4))
+    order = ["known_inactives", "catalogue", "generative", "known_actives"]
+    rng = np.random.default_rng(0)
+
+    # --- A. docking by group, controls included -----------------------------
+    ax = axes[0]
+    data = [docking.loc[docking["group"] == g, "affinity"].dropna().values
+            for g in order]
+    bp = ax.boxplot(data, positions=range(len(order)), widths=0.55,
+                    patch_artist=True, showfliers=False,
+                    medianprops=dict(color=TEXT_PRIMARY, linewidth=1.6),
+                    whiskerprops=dict(color=TEXT_SECONDARY),
+                    capprops=dict(color=TEXT_SECONDARY),
+                    boxprops=dict(edgecolor=TEXT_SECONDARY, linewidth=0.8))
+    for patch, g in zip(bp["boxes"], order):
+        patch.set_facecolor(GROUP_COLOURS[g])
+        patch.set_alpha(0.55)
+    for i, (g, vals) in enumerate(zip(order, data)):
+        if len(vals):
+            ax.scatter(i + rng.uniform(-0.17, 0.17, len(vals)), vals, s=11,
+                       color=GROUP_COLOURS[g], alpha=0.75, linewidths=0, zorder=3)
+    ax.set_xticks(range(len(order)))
+    ax.set_xticklabels([GROUP_LABELS[g].replace(" (", "\n(") for g in order],
+                       fontsize=8)
+    ax.set_ylabel("Vina affinity (kcal/mol)")
+    ax.set_title("A  Docking score by group")
+    ax.invert_yaxis()                       # more negative = better, so upward
+    ax.annotate("better" + r" $\uparrow$", xy=(0.015, 0.95),
+                xycoords="axes fraction", fontsize=8, color=TEXT_SECONDARY)
+    verdict = "separates" if judge.get("judge_usable") else "does NOT separate"
+    ax.annotate(f"actives vs inactives: {verdict}\n"
+                f"p={judge.get('p_value', float('nan')):.3f}, "
+                f"delta={judge.get('cliffs_delta', float('nan')):+.2f}",
+                xy=(0.5, 0.03), xycoords="axes fraction", ha="center",
+                fontsize=7.5, color=TEXT_SECONDARY)
+
+    # --- B. what the QSAR promised vs what docking delivered ----------------
+    ax = axes[1]
+    for arm in ("catalogue", "generative"):
+        sub = docking[docking["group"] == arm].dropna(subset=["affinity"])
+        merged = tops[arm].merge(sub[["canonical_smiles", "affinity"]],
+                                 on="canonical_smiles", how="inner")
+        ax.scatter(merged["pred_pIC50"], merged["affinity"], s=26,
+                   color=GROUP_COLOURS[arm], alpha=0.8, linewidths=0,
+                   label=GROUP_LABELS[arm])
+    ax.set(xlabel="QSAR predicted pIC50 (what each arm optimised)",
+           ylabel="Vina affinity (kcal/mol)",
+           title="B  Promise versus delivery")
+    ax.invert_yaxis()
+    ax.legend(loc="lower left", fontsize=8)
+
+    # --- C. novelty ---------------------------------------------------------
+    ax = axes[2]
+    bins = np.linspace(0, 1, 26)
+    for arm in ("catalogue", "generative"):
+        ax.hist(tops[arm]["max_sim_to_train"], bins=bins, alpha=0.72,
+                color=GROUP_COLOURS[arm], label=GROUP_LABELS[arm])
+    ax.axvline(0.30, color=TEXT_PRIMARY, linestyle="--", linewidth=1.1)
+    ax.annotate("applicability-domain\nthreshold (0.30)", xy=(0.31, 0.88),
+                xycoords=("data", "axes fraction"), fontsize=7.5,
+                color=TEXT_SECONDARY)
+    ax.set(xlabel="Tanimoto to nearest training molecule",
+           ylabel="Molecules in Top 50",
+           title="C  How novel is each shortlist?")
+    ax.legend(loc="upper left", fontsize=8)
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
