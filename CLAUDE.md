@@ -191,8 +191,17 @@ and produces confident, wrong numbers.
   fine-tuning* and measure validity. A correctly wired pretrained model produces
   sensible molecules unaided. This check costs minutes and would have caught the
   original bug immediately.
-- **Post-fine-tune gate** — novelty must be **below 100%**. A model reproducing
-  zero training molecules has not learned the training distribution.
+- **Post-fine-tune gate** — **distribution shift**: nearest-neighbour Tanimoto
+  to the fine-tuning set, measured on samples drawn *before* and *after*
+  fine-tuning, must rise by >= 0.03 with Mann-Whitney p < 0.01.
+  *Revised 8 Dec, approved by Luisa.* The original gate required novelty below
+  100%, i.e. that the model reproduce at least one training molecule exactly.
+  That is a noisy proxy: chemical space is vast and a correctly fine-tuned
+  model can legitimately return 100% novel draws, so the gate could fail a
+  working run. The replacement tests the same concern -- did fine-tuning
+  actually take effect -- directly and more strictly: it cannot be satisfied
+  by a single lucky duplicate. Novelty is still computed and reported as a
+  diagnostic.
 
 A gate failure stops the pipeline. It is never worked around.
 
