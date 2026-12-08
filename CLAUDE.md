@@ -86,8 +86,13 @@ in-memory state. Each runs standalone.
 - **Scaffold-grouped cross-validation**, 5 folds, repeated — not the single
   degenerate split of the first attempt, which placed every singleton scaffold
   in test and produced an unstable R² = 0.42 with no error bar.
-- Compare **at least two model families** (Random Forest vs gradient boosting or
-  SVR), select on CV, report both.
+- **One model plus a floor**, not a model zoo: a Random Forest against a
+  mean-prediction baseline. Revised from "at least two families" on 8 Dec.
+  Which regressor wins is not this project's question, and the brief's "two
+  methods" is satisfied by the two *arms*. The forest earns its place for a
+  concrete reason: spread across trees is a free per-molecule uncertainty, and
+  the whole exploitation analysis depends on having one. Effort goes into
+  characterising one model, not ranking five at arbitrary defaults.
 - **Uncertainty and applicability domain are mandatory**: per-prediction RF
   variance plus Tanimoto distance to the training set. Without these, model
   exploitation can be asserted but not demonstrated.
@@ -96,7 +101,12 @@ in-memory state. Each runs standalone.
 ### 03 / 04 — The two arms, budget-matched
 
 **Budget = number of QSAR scoring calls, equal for both arms.**
-Default **100,000 per arm**; each returns a Top 50 under a shared diversity cap.
+**30,000 per arm**; each returns a Top 50 under a shared diversity cap.
+Revised down from 100,000 on 8 Dec after measuring generation at 268 ms/molecule
+on this CPU: 100k would be 7.4 h of sampling alone, ~13 h for the stage. The
+budget is almost entirely a cost on the generative arm (the catalogue scores
+100k in minutes). What the comparison needs is an *equal* budget, not a large
+one, so 30k buys a one-night run and costs nothing in validity.
 
 - **Arm A, catalogue:** a ZINC20 drug-like, purchasable subset, scored.
 - **Arm B, generative:** ChemGPT-19M fine-tuned on CDK2 actives, then
@@ -115,8 +125,12 @@ is recalling Arm A's molecules. Enforced by assertion.
 
 - Receptor **PDB 1DI8**, chain A, reference ligand DTQ. Chosen because it is
   the only one of four CDK2 co-crystals tested whose crystal pose Vina
-  reproduces on the top pose (1.00 A, stable 0.96-1.01 A over 5 seeds).
-  1H00 was the original default and **fails** at 9.16 A. See docs/02_docking.md.
+  reproduces on the top pose. **At exhaustiveness 32 it passes only 3 of 4
+  seeds** (1.00, 1.13, 1.09, 3.62 A); at **exhaustiveness 64 it passes 6 of 6**
+  (0.98-1.34 A), which is why 64 is the production setting. Each seed varies
+  the ETKDG input conformer *as well as* Vina's search -- varying the search
+  alone understates the spread badly. 1H00 was the original default and
+  **fails** at 6.3-6.8 A. See docs/02_docking.md.
 - Native-ligand coordinates define the box.
 - **Re-dock the native ligand as a positive control; accept the setup only if
   RMSD < 2 Å.** Record the value. An uncontrolled docking setup is indefensible.
@@ -223,7 +237,7 @@ committed.
 
 | item | default | why |
 |---|---|---|
-| Budget | 100,000 QSAR scoring calls per arm | large enough for the catalogue to be a fair baseline, small enough for CPU |
+| Budget | 30,000 QSAR scoring calls per arm | equal budget is what matters, not a large one; 100k would be a 13 h generative run (measured) |
 | Catalogue | ZINC20 drug-like, in-stock subset, sampled to budget | the brief names ZINC20 |
 | Receptor | PDB 1DI8 / DTQ | the only CDK2 structure of four tested that passes the redock control |
 | Generator | ChemGPT-19M (4.7M for smoke tests) | largest ChemGPT that runs overnight on this CPU |

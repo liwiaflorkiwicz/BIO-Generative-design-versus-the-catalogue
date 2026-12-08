@@ -38,8 +38,14 @@ GENERATOR_MODEL_SMOKE = "ncfrey/ChemGPT-4.7M"
 
 # --- shared experiment budget -----------------------------------------------
 # Number of QSAR scoring calls granted to EACH arm. The comparison is only
-# meaningful if both arms spend the same budget.
-SCORING_BUDGET = 100_000
+# meaningful if both arms spend the SAME budget -- not a large one.
+#
+# 30k, not the 100k first proposed. The budget is almost entirely a cost on
+# the generative arm: the catalogue scores 100k in minutes, while generation
+# was measured at 268 ms/molecule on this CPU, so 100k would be 7.4 h of
+# sampling alone (~13 h for the whole stage). 30k keeps the stage to one
+# overnight run and changes nothing about the validity of the comparison.
+SCORING_BUDGET = 30_000
 TOP_K = 50
 
 
