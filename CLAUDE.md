@@ -55,10 +55,18 @@ Each stage is a module in `src/` driven by a thin runner in `scripts/`.
 Stages communicate through files, never through in-memory state. Each runs
 standalone.
 
-**Notebooks are out of scope** (decided 8 Dec). The runners are reproducible,
-committed, and each writes its numbers to `results/`, which is what rule 5
-actually requires; the narration a notebook would carry belongs in `docs/` and
-in the report. Revisit only if the examiner asks for notebooks specifically.
+**Notebooks are not the pipeline** (decided 8 Dec). The runners are the
+reproducible unit: each writes its numbers to `results/`, which is what rule 5
+requires. Stage narration belongs in `docs/` and in the report.
+
+**Exception, added 8 Dec at Luisa's request:** `notebooks/01_results.ipynb` is
+a presentation notebook for the defence. It recomputes nothing -- it loads the
+committed `results/*.json` and renders the headline numbers and figures. It is
+committed **with its outputs**, deliberately breaking the strip-outputs rule,
+so it renders on GitHub without anyone having to run it. That rule exists to
+keep diff noise down in notebooks that are edited repeatedly; this one is
+generated once from committed results. It must still execute top to bottom
+from a clean clone, verified with nbconvert before each commit.
 
 ```
 00_setup       environment.yml, seeds, path config
