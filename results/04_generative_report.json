@@ -1,0 +1,312 @@
+{
+  "arm": "generative",
+  "model": "ncfrey/ChemGPT-19M",
+  "smoke": false,
+  "active_threshold": 7.0,
+  "n_finetune_molecules": 706,
+  "gates": [
+    {
+      "name": "vocabulary",
+      "passed": true,
+      "summary": "706 molecules, 0 unknown tokens",
+      "details": {
+        "n_molecules": 706,
+        "unknown_types": 0,
+        "unknown_occurrences": 0,
+        "worst": {}
+      }
+    },
+    {
+      "name": "roundtrip",
+      "passed": true,
+      "summary": "706/706 = 100.00% lossless (need >= 99%)",
+      "details": {
+        "n": 706,
+        "ok": 706,
+        "fraction": 1.0,
+        "examples": []
+      }
+    },
+    {
+      "name": "pretrained-validity",
+      "passed": true,
+      "summary": "500/500 = 100.0% valid (need >= 70%), 500 unique",
+      "details": {
+        "n_sampled": 500,
+        "n_valid": 500,
+        "fraction": 1.0,
+        "n_unique": 500
+      }
+    },
+    {
+      "name": "finetuned-validity",
+      "passed": true,
+      "summary": "500/500 = 100.0% valid (need >= 70%), 454 unique",
+      "details": {
+        "n_sampled": 500,
+        "n_valid": 500,
+        "fraction": 1.0,
+        "n_unique": 454
+      }
+    },
+    {
+      "name": "distribution-shift",
+      "passed": true,
+      "summary": "mean Tanimoto to fine-tuning set 0.165 -> 0.483 (delta +0.318, need >= 0.03; Mann-Whitney p=1.19e-104, need < 0.01)",
+      "details": {
+        "mean_pretrained": 0.1655,
+        "mean_finetuned": 0.4835,
+        "delta": 0.318,
+        "p_value": 1.1905573434342214e-104,
+        "n_pretrained": 500,
+        "n_finetuned": 500
+      }
+    },
+    {
+      "name": "novelty",
+      "passed": true,
+      "summary": "416/500 = 83.20% novel (need <= 99.9%; 100% means the fine-tune failed)",
+      "details": {
+        "n": 500,
+        "n_novel": 416,
+        "fraction": 0.832
+      }
+    }
+  ],
+  "fine_tune": {
+    "n_molecules": 706,
+    "n_skipped": 0,
+    "steps": 230,
+    "minutes": 14.0,
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.9302
+      },
+      {
+        "epoch": 2,
+        "loss": 0.4795
+      },
+      {
+        "epoch": 3,
+        "loss": 0.3613
+      },
+      {
+        "epoch": 4,
+        "loss": 0.3182
+      },
+      {
+        "epoch": 5,
+        "loss": 0.2913
+      },
+      {
+        "epoch": 6,
+        "loss": 0.2737
+      },
+      {
+        "epoch": 7,
+        "loss": 0.2562
+      },
+      {
+        "epoch": 8,
+        "loss": 0.249
+      },
+      {
+        "epoch": 9,
+        "loss": 0.2338
+      },
+      {
+        "epoch": 10,
+        "loss": 0.2315
+      }
+    ]
+  },
+  "optimisation": {
+    "rounds": [
+      {
+        "round": 1,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 2234,
+        "mean_pred": 6.685,
+        "max_pred": 8.47,
+        "mean_sim_to_train": 0.393,
+        "sample_minutes": 5.4,
+        "retrain": {
+          "n_kept": 446,
+          "steps": 14,
+          "minutes": 0.8,
+          "final_loss": 0.4214
+        }
+      },
+      {
+        "round": 2,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 2500,
+        "mean_pred": 6.707,
+        "max_pred": 8.502,
+        "mean_sim_to_train": 0.323,
+        "sample_minutes": 4.7,
+        "retrain": {
+          "n_kept": 500,
+          "steps": 16,
+          "minutes": 0.8,
+          "final_loss": 0.4194
+        }
+      },
+      {
+        "round": 3,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 2504,
+        "mean_pred": 7.008,
+        "max_pred": 8.411,
+        "mean_sim_to_train": 0.376,
+        "sample_minutes": 5.3,
+        "retrain": {
+          "n_kept": 500,
+          "steps": 16,
+          "minutes": 0.7,
+          "final_loss": 0.3113
+        }
+      },
+      {
+        "round": 4,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 1700,
+        "mean_pred": 7.532,
+        "max_pred": 8.399,
+        "mean_sim_to_train": 0.508,
+        "sample_minutes": 4.3,
+        "retrain": {
+          "n_kept": 340,
+          "steps": 11,
+          "minutes": 0.5,
+          "final_loss": 0.2494
+        }
+      },
+      {
+        "round": 5,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 1432,
+        "mean_pred": 7.552,
+        "max_pred": 8.497,
+        "mean_sim_to_train": 0.506,
+        "sample_minutes": 4.0,
+        "retrain": {
+          "n_kept": 286,
+          "steps": 9,
+          "minutes": 0.6,
+          "final_loss": 0.2033
+        }
+      },
+      {
+        "round": 6,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 1864,
+        "mean_pred": 8.017,
+        "max_pred": 8.483,
+        "mean_sim_to_train": 0.62,
+        "sample_minutes": 4.5,
+        "retrain": {
+          "n_kept": 372,
+          "steps": 12,
+          "minutes": 0.6,
+          "final_loss": 0.1831
+        }
+      },
+      {
+        "round": 7,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 1222,
+        "mean_pred": 8.027,
+        "max_pred": 8.404,
+        "mean_sim_to_train": 0.64,
+        "sample_minutes": 3.9,
+        "retrain": {
+          "n_kept": 244,
+          "steps": 8,
+          "minutes": 0.4,
+          "final_loss": 0.1974
+        }
+      },
+      {
+        "round": 8,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 1497,
+        "mean_pred": 8.241,
+        "max_pred": 8.407,
+        "mean_sim_to_train": 0.705,
+        "sample_minutes": 4.7,
+        "retrain": {
+          "n_kept": 299,
+          "steps": 10,
+          "minutes": 0.6,
+          "final_loss": 0.1504
+        }
+      },
+      {
+        "round": 9,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 998,
+        "mean_pred": 8.311,
+        "max_pred": 8.403,
+        "mean_sim_to_train": 0.712,
+        "sample_minutes": 4.7,
+        "retrain": {
+          "n_kept": 199,
+          "steps": 7,
+          "minutes": 0.4,
+          "final_loss": 0.1535
+        }
+      },
+      {
+        "round": 10,
+        "n_sampled": 3000,
+        "n_valid": 3000,
+        "validity": 1.0,
+        "n_new": 439,
+        "mean_pred": 8.329,
+        "max_pred": 8.406,
+        "mean_sim_to_train": 0.724,
+        "sample_minutes": 4.8
+      }
+    ],
+    "budget_spent": 16390,
+    "n_unique_seen": 16390
+  },
+  "budget": 30000,
+  "budget_spent": 16197,
+  "passed_medchem": 6117,
+  "top_k_stats": {
+    "mean_pred_pIC50": 8.22,
+    "max_pred_pIC50": 8.499,
+    "mean_QED": 0.504,
+    "mean_SA": 3.099,
+    "mean_max_sim_to_train": 0.709,
+    "fraction_in_domain": 1.0,
+    "distinct_scaffolds": 28
+  },
+  "control_finetuned_only": {
+    "n_molecules": 2234,
+    "mean_pred_pIC50": 8.015,
+    "mean_max_sim_to_train": 0.678
+  },
+  "total_minutes": 72.6
+}
