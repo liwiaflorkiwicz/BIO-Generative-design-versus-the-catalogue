@@ -1,6 +1,7 @@
-"""Render report/REPORT.md to a PDF.
+"""Render a Markdown document to a PDF.
 
-    python scripts/build_report_pdf.py
+    python scripts/build_report_pdf.py                      # report/REPORT.md
+    python scripts/build_report_pdf.py report/CHECKPOINT.md
 
 Markdown -> styled HTML (python-markdown) -> PDF (headless Chrome). Chrome is
 used because it is already on this machine and needs no LaTeX toolchain; any
@@ -20,8 +21,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "report" / "REPORT.md"
-OUT = ROOT / "report" / "REPORT.pdf"
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "report" / "REPORT.md"
+if not SRC.is_absolute():
+    SRC = ROOT / SRC
+OUT = SRC.with_suffix(".pdf")
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm; }
