@@ -277,11 +277,44 @@ that sit at it. What looks like optimisation is concentration, not discovery.
 **Novelty is traded for score.** Similarity to the training set rises from
 0.39 to 0.72 in lockstep with the mean. The generator walks back toward the
 actives it was fine-tuned on, because that is where the surrogate pays.
-**193 generated molecules were exactly training molecules.**
 
 **Diversity collapses.** New molecules per 3,000 sampled falls from 2,234 to
 439 — an 80% drop. By round 10 the model re-proposes known output five times
 out of six.
+
+### Memorisation of the fine-tuning set
+
+Separately from the trajectory above, **193 of the 16,390 molecules generated
+were exact copies of QSAR training compounds**, 182 of them from the 706 used
+for fine-tuning. That is **25.8% of the fine-tuning set reproduced
+verbatim**, and it is why the budget is 16,197 rather than 16,390: molecules
+already in the training set are removed before scoring, so none could reach
+the Top 50.
+
+Their timing matters for how they may be read:
+
+| round | new molecules | exact training compounds | rate |
+|---|---|---|---|
+| 1 | 2,234 | 167 | 7.48% |
+| 2 | 2,500 | 18 | 0.72% |
+| 3 | 2,504 | 6 | 0.24% |
+| 4 | 1,700 | 2 | 0.12% |
+| 5–10 | 7,452 | 0 | 0% |
+
+The duplicates are concentrated in round 1 and stop entirely after round 4,
+i.e. **before optimisation had done much of anything**. They therefore
+measure how much of its training set the *fine-tuned* model has memorised —
+a real and quotable finding — but they are **not** evidence that optimisation
+drove the model back onto its training data. That claim rests on the two
+measurements above: similarity rising 0.393 → 0.724 and novel output falling
+80%.
+
+One caveat: each molecule is recorded once, in the round it first appeared,
+so a training compound re-emitted later is not counted again. The table shows
+when duplicates were first produced and cannot rule out later repetition.
+
+Computed by `scripts/analyse_memorisation.py` into
+`results/04_memorisation.json`.
 
 A free control falls out of the design: round 1 was sampled before any
 optimisation pressure, i.e. the **fine-tuned-only** model. Its Top 50
@@ -450,8 +483,8 @@ Three lines of evidence support this:
 1. **The optimiser never improved its best molecule.** Round 1 produced an
    8.47; round 10 produced an 8.41. It found the surrogate's ceiling
    immediately. All subsequent "improvement" is the *mean* rising as
-   diversity collapses — an 80% fall in novel output, with 193 training
-   molecules regenerated verbatim.
+   diversity collapses: an 80% fall in novel output, and mean similarity to
+   the training set climbing from 0.393 to 0.724.
 2. **Its advantage does not survive an independent method.** +1.12 log units
    on the QSAR becomes +0.46 kcal/mol on docking, and that residual cannot be
    trusted because the judge fails its control.
@@ -562,7 +595,7 @@ catalogue.
 
 The generative arm's optimisation never discovered a better molecule; it
 concentrated its output against the surrogate's ceiling while losing 80% of
-its diversity and regenerating 193 of its own training compounds.
+its diversity and drifting back toward the compounds it was fine-tuned on.
 
 **For this target, under these conditions, screening a catalogue was the
 better strategy — and the generative result would have looked like a win to

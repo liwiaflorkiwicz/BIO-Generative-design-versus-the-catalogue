@@ -102,13 +102,23 @@ that sit at it. What looks like optimisation is concentration, not discovery.
 **2. Novelty is traded for score.** Tanimoto to the training set rises
 0.39 → 0.72 in lockstep with the mean. The generator walks back toward the
 actives it was fine-tuned on, because that is where the surrogate pays.
-**193 generated molecules were exactly training molecules** and had to be
-removed by the shared selection rule.
 
 **3. Diversity collapses.** New molecules per 3,000 sampled falls
 2234 → 439 — an 80% drop. By round 10 the model re-proposes what it has
 already produced five times out of six. This is textbook mode collapse under
 surrogate optimisation.
+
+**Separately: memorisation.** 193 of the 16,390 generated molecules were
+exact copies of QSAR training compounds, 182 of them from the 706 used for
+fine-tuning — 25.8% of that set, reproduced verbatim. They are removed before
+scoring by the shared selection rule, which is why the budget is 16,197 and
+not 16,390.
+
+These are **not** part of the collapse story. 167 of the 193 appear in round
+1 and none after round 4, so they measure what the fine-tuned model memorised
+rather than what optimisation did to it. Recorded by
+`scripts/analyse_memorisation.py` in `results/04_memorisation.json`, with the
+per-round table and the first-appearance caveat.
 
 The collapse also means Arm B could spend only **16,197 of its 30,000**
 scoring calls, since duplicates cost nothing. Arm A was cut to match

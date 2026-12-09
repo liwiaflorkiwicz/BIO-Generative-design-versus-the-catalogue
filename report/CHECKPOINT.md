@@ -209,8 +209,16 @@ in the very first round and never beat it. What actually changed is that more
 and more of its output clusters near that ceiling. At the same time the
 number of new molecules per round dropped by 80%, so by round 10 the model
 was mostly repeating itself, and its output drifted closer and closer to the
-compounds it was fine-tuned on. 193 of the molecules it generated were
-exactly molecules from the training set.
+compounds it was fine-tuned on.
+
+Separately, 193 of the 16,390 molecules it generated were exact copies of
+compounds in the QSAR training set, 182 of them from the 706 it was
+fine-tuned on. That is about a quarter of the fine-tuning set reproduced
+verbatim, so the model has memorised a fair part of it. These were removed
+before scoring, which is why the budget came to 16,197 rather than 16,390,
+and none of them could reach the top 50. They appear almost entirely in round
+1 (167 of them) and stop after round 4, so they tell us about the fine-tuning
+rather than about the optimisation.
 
 Finally, the control compounds:
 
@@ -244,9 +252,11 @@ control compounds are larger than typical catalogue molecules.
 The hill climbing results point the same way. The optimisation never found a
 better molecule than it had after one round. It mostly learned to produce
 more copies of what the scoring function already liked, and it paid for that
-with diversity and novelty. Generating 193 exact copies of training compounds
-is a clear sign that the model converged back onto its fine-tuning data
-rather than exploring new chemistry.
+with diversity and novelty: new molecules per round fell by 80% and average
+similarity to the training compounds rose from 0.393 to 0.724. Those two
+measurements are what the convergence claim rests on. The 193 memorised
+compounds are a separate point about the fine-tuning, since they nearly all
+appear in round 1, before optimisation had done anything.
 
 The three molecules that could not be built in 3D are a small but concrete
 illustration. All three share the same core, in which a three-atom bridge
