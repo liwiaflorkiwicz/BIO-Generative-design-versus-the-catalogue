@@ -117,3 +117,4 @@ typed by hand.
 attempt — the notebook whose silent SELFIES-alphabet failure is diagnosed in
 [`docs/00_environment.md`](docs/00_environment.md) — and is kept deliberately,
 as the before to that fix.
+14th Dec 2026 -> 'main' branch updated with the full project code
