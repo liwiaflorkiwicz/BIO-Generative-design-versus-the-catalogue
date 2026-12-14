@@ -1,0 +1,87 @@
+{
+  "question": "how many molecules the generator produced were exactly molecules it was trained on",
+  "source_file": "data/processed/arm_generative_rounds.csv",
+  "n_generated_unique": 16390,
+  "n_training_set": 1767,
+  "n_finetune_set": 706,
+  "finetune_cutoff_pIC50": 7.0,
+  "n_regenerated_from_training_set": 193,
+  "n_regenerated_from_finetune_set": 182,
+  "n_regenerated_not_in_finetune_set": 11,
+  "fraction_of_finetune_set_reproduced": 0.2578,
+  "measured_pIC50_of_regenerated": {
+    "min": 6.16,
+    "median": 7.75,
+    "max": 9.1
+  },
+  "per_round": [
+    {
+      "round": 1,
+      "first_seen": 2234,
+      "training_molecules": 167,
+      "rate": 0.0748
+    },
+    {
+      "round": 2,
+      "first_seen": 2500,
+      "training_molecules": 18,
+      "rate": 0.0072
+    },
+    {
+      "round": 3,
+      "first_seen": 2504,
+      "training_molecules": 6,
+      "rate": 0.0024
+    },
+    {
+      "round": 4,
+      "first_seen": 1700,
+      "training_molecules": 2,
+      "rate": 0.0012
+    },
+    {
+      "round": 5,
+      "first_seen": 1432,
+      "training_molecules": 0,
+      "rate": 0.0
+    },
+    {
+      "round": 6,
+      "first_seen": 1864,
+      "training_molecules": 0,
+      "rate": 0.0
+    },
+    {
+      "round": 7,
+      "first_seen": 1222,
+      "training_molecules": 0,
+      "rate": 0.0
+    },
+    {
+      "round": 8,
+      "first_seen": 1497,
+      "training_molecules": 0,
+      "rate": 0.0
+    },
+    {
+      "round": 9,
+      "first_seen": 998,
+      "training_molecules": 0,
+      "rate": 0.0
+    },
+    {
+      "round": 10,
+      "first_seen": 439,
+      "training_molecules": 0,
+      "rate": 0.0
+    }
+  ],
+  "budget_arithmetic": {
+    "generated_unique": 16390,
+    "removed_as_training_duplicates": 193,
+    "scored": 16197,
+    "note": "molecules already in the QSAR training set are removed before scoring, so none can reach the top 50; this is why the budget is 16,197 and not 16,390"
+  },
+  "interpretation": "182 of the 706 fine-tuning molecules (25.8%) were reproduced exactly at some point, so the fine-tuned model has memorised roughly a quarter of its training set well enough to emit it verbatim. The duplicates are concentrated in round 1 (167, 7.5% of that round's output) and stop entirely after round 4, so they are a property of fine-tuning rather than evidence that optimisation drove the model back onto its training data. The case for that convergence rests on the other two measurements: mean similarity to the training set rising 0.393 -> 0.724 and new molecules per round falling 2,234 -> 439.",
+  "caveat": "the round column records first appearance and each molecule appears once in the source file, so a training molecule re-emitted in a later round is not counted again. The per-round figures therefore show when duplicates were first produced, and cannot rule out later repetition."
+}

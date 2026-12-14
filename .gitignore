@@ -1,0 +1,34 @@
+# Generated, reproducible from committed code — not tracked.
+# Exception: the small files stage 05 needs as INPUT are committed, so the
+# docking stage can be run by someone else from a clean clone without first
+# re-running stages 01-04. Anything a claim rests on is committed (rule 5).
+data/processed/*
+!data/processed/CDK2_curated.csv
+!data/processed/CDK2_inactives_holdout.csv
+!data/processed/arm_catalogue_top50.csv
+!data/processed/arm_generative_top50.csv
+!data/processed/arm_finetuned_only_top50.csv
+!data/processed/docking_results.csv
+data/external/
+models/
+results/**/*.pdbqt
+docking/receptor/
+docking/poses/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+.DS_Store
+tests/_chemgpt_vocab.json
+docking/bin/
+docking/raw/
+docking/docking_cache.json

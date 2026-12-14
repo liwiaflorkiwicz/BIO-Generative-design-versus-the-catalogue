@@ -1,0 +1,143 @@
+{
+  "n_train": 1767,
+  "features": {
+    "type": "ECFP4",
+    "radius": 2,
+    "n_bits": 2048
+  },
+  "cv": {
+    "n_splits": 5,
+    "n_repeats": 3,
+    "grouping": "Bemis-Murcko scaffold",
+    "summary": {
+      "dummy_mean": {
+        "r2": {
+          "mean": -0.013218822368478999,
+          "std": 0.016810346424407145
+        },
+        "rmse": {
+          "mean": 1.1647968981787622,
+          "std": 0.04586696289214519
+        },
+        "mae": {
+          "mean": 0.9800474130586053,
+          "std": 0.047929584361683104
+        },
+        "spearman": {
+          "mean": NaN,
+          "std": NaN
+        },
+        "n_folds": 15
+      },
+      "random_forest": {
+        "r2": {
+          "mean": 0.4927105996376513,
+          "std": 0.051416589636041135
+        },
+        "rmse": {
+          "mean": 0.8236300899525476,
+          "std": 0.05930794248383973
+        },
+        "mae": {
+          "mean": 0.6388034084652747,
+          "std": 0.04774319201656057
+        },
+        "spearman": {
+          "mean": 0.7167367427838123,
+          "std": 0.041513419983095094
+        },
+        "n_folds": 15
+      }
+    }
+  },
+  "selected_model": "random_forest",
+  "ranking_by_cv_rmse": [
+    [
+      "random_forest",
+      0.8236300899525476
+    ]
+  ],
+  "held_out_inactives": {
+    "n": 612,
+    "mean_predicted_pic50": 5.964,
+    "mean_upper_bound": 4.84,
+    "fraction_predicted_above_their_bound": 0.997,
+    "fraction_predicted_above_7": 0.039,
+    "median_similarity_to_train": 0.554,
+    "interpretation": "These compounds were measured as inactive and never trained on. Predictions above their experimental upper bound are the scoring function overestimating potency -- the failure mode a generator exploits."
+  },
+  "applicability_domain": {
+    "measure": "max Tanimoto (ECFP4) to the training set",
+    "by_similarity_bin": [
+      {
+        "similarity_range": [
+          0.0,
+          0.3
+        ],
+        "n": 91,
+        "mae": 0.99,
+        "rmse": 1.159
+      },
+      {
+        "similarity_range": [
+          0.3,
+          0.45
+        ],
+        "n": 184,
+        "mae": 0.944,
+        "rmse": 1.173
+      },
+      {
+        "similarity_range": [
+          0.45,
+          0.6
+        ],
+        "n": 346,
+        "mae": 0.689,
+        "rmse": 0.857
+      },
+      {
+        "similarity_range": [
+          0.6,
+          1.01
+        ],
+        "n": 1146,
+        "mae": 0.542,
+        "rmse": 0.701
+      }
+    ]
+  },
+  "uncertainty_calibration": {
+    "usable": true,
+    "spearman_sd_vs_error": 0.327,
+    "coverage_at_95": 0.928,
+    "scale_for_honest_95": 1.102,
+    "by_predicted_sd_quintile": [
+      {
+        "mean_predicted_sd": 0.432,
+        "observed_rmse": 0.549,
+        "n": 353
+      },
+      {
+        "mean_predicted_sd": 0.623,
+        "observed_rmse": 0.643,
+        "n": 353
+      },
+      {
+        "mean_predicted_sd": 0.764,
+        "observed_rmse": 0.726,
+        "n": 353
+      },
+      {
+        "mean_predicted_sd": 0.9,
+        "observed_rmse": 0.979,
+        "n": 353
+      },
+      {
+        "mean_predicted_sd": 1.068,
+        "observed_rmse": 1.077,
+        "n": 353
+      }
+    ]
+  }
+}
